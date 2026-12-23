@@ -42,3 +42,7 @@ reprocessing permission, audit attribution, slow text patterns, login limits); P
 
 A second pass flagged three more. Retyping a document with linked finance records now needs finance, and a
 cubic lead-time pattern (87 s on a crafted file) is bounded. The account lockout tradeoff above is kept.
+
+A third pass found that long space runs and very wide rows still stalled parsing; both are now bounded.
+Pattern limits are not a guarantee: the lasting fix is to parse in a separate process with a hard time and
+memory limit (also needed for the PDF gap above). Not yet built.

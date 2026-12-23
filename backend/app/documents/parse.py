@@ -198,13 +198,13 @@ LABELS: list[tuple[str, str, object]] = [
     ("supplier_name", r"(?:supplier|vendor|from|seller)(?:\s*name)?", "text"),
 ]
 TOTALS: list[tuple[str, str]] = [
-    ("subtotal", r"sub[- ]?total|total (?:before|excl)[a-z. ]*(?:vat|tax)|net (?:amount|total)"),
+    ("subtotal", r"sub[- ]?total|total (?:before|excl)[a-z. ]{0,30}(?:vat|tax)|net (?:amount|total)"),
     ("discount", r"(?:special |trade )?discount"),
     ("delivery_fee", r"(?:delivery|shipping|freight|transport(?:ation)?)(?:\s*(?:charges?|fees?|cost))?"),
     ("vat", r"(?:total )?vat(?:\s*amount)?(?:\s*(?:@|\()?\s*\d+(?:\.\d+)?\s*%\)?)?|tax amount"),
     (
         "total",
-        r"(?:grand |net )?total(?:\s*(?:amount|due|payable|incl[a-z. ]*(?:vat|tax)?))?"
+        r"(?:grand |net )?total(?:\s*(?:amount|due|payable|incl[a-z. ]{0,30}(?:vat|tax)?))?"
         r"|amount (?:due|payable)|balance due",
     ),
 ]

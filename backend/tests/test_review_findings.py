@@ -2,6 +2,8 @@
 
 import time
 
+import pytest
+
 from app.security import login_limit
 from ml import synth
 
@@ -184,6 +186,15 @@ def test_long_digit_runs_do_not_stall_the_parser(new_org):
     csv = b"QUOTATION\n" + (b"Delivery: " + b"1" * 1900 + b"\n") * 140
     started = time.monotonic()
     admin.upload("digits.csv", csv)
+    assert time.monotonic() - started < 20
+
+
+@pytest.mark.parametrize("filler", [b"1", b" "])
+def test_long_runs_in_one_cell_do_not_stall_the_parser(new_org, filler):
+    admin = new_org()
+    csv = b"QUOTATION\n" + (b'"Delivery: 1' + filler * 480 + b'x"\n') * 500
+    started = time.monotonic()
+    admin.upload("runs.csv", csv)
     assert time.monotonic() - started < 20
 
 

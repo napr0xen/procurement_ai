@@ -2,6 +2,7 @@
 
 import csv
 import io
+import re
 import statistics
 import zipfile
 from dataclasses import asdict, dataclass, field
@@ -21,6 +22,7 @@ Image.MAX_IMAGE_PIXELS = 40_000_000
 MAX_SHEET_ROWS = 2000
 MAX_SHEET_CELLS = 30_000  # per document
 MAX_CELL_CHARS = 500  # bounds backtracking in the field patterns
+MAX_ROW_CHARS = 4000
 MAX_TEXT_CHARS = 300_000  # per document; bounds the work the parser can be made to do
 RENDER_DPI = 200
 MIN_TEXT_CHARS = 40  # fewer extractable characters than this means the page is a scan
@@ -221,7 +223,10 @@ def read(data: bytes, mime: str) -> tuple[list[Row], int, str]:
             raise DocumentError("The document has too much text to process")
         for row in rows:
             for cell in row.cells:
-                cell.text = cell.text[:MAX_CELL_CHARS]
+                # Long space runs make the field patterns backtrack; two spaces still mark a column gap.
+                cell.text = re.sub(r"\s{3,}", "  ", cell.text[:MAX_CELL_CHARS])
+            if len(row.text) > MAX_ROW_CHARS:
+                raise DocumentError("A line of the document is too long to process")
         return rows, pages, engine
     except DocumentError:
         raise
