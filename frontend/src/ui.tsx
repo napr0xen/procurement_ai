@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, type Json } from "./api";
+import { EmptyArt } from "./visuals";
 
 export const Session = createContext<Json>(null);
 export const useCan = () => {
@@ -70,7 +71,7 @@ export function Saved({ when }: { when: number }) {
   }, [when]);
   return (
     <div role="status" className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center">
-      {shown && <span className="rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white">Saved</span>}
+      {shown && <span className="enter rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white">Saved</span>}
     </div>
   );
 }
@@ -78,8 +79,12 @@ export function Saved({ when }: { when: number }) {
 export const ErrorText = ({ children }: { children: ReactNode }) =>
   children ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-red-800">{children}</p> : null;
 
-export const Empty = ({ children }: { children: ReactNode }) =>
-  <p className="rounded-xl border border-dashed border-neutral-300 p-8 text-center text-neutral-500">{children}</p>;
+export const Empty = ({ children }: { children: ReactNode }) => (
+  <div className="enter rounded-xl border border-dashed border-neutral-300 p-8 text-center text-neutral-500">
+    <EmptyArt />
+    <p>{children}</p>
+  </div>
+);
 
 export const Card = ({ title, actions, children }: { title?: ReactNode; actions?: ReactNode; children: ReactNode }) => (
   <section className="rounded-xl border border-neutral-200 bg-white p-4 md:p-5">

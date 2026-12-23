@@ -4,7 +4,9 @@
   /* One accent, a document-ink blue. Everything else is neutral or carries a status. */
   --color-accent-50: #eff5fa;
   --color-accent-200: #c3d8ea;
+  --color-accent-300: #8fb3d1;
   --color-accent-400: #5d8fba;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --color-accent-600: #24628f;
   --color-accent-700: #1b5078;
   --color-accent-800: #153f5f;
@@ -42,4 +44,21 @@
   .stack td { @apply border-0 px-0 py-1 text-left whitespace-normal; }
   .stack td:empty { display: none; }
   .stack td[data-label]::before { content: attr(data-label); @apply block text-xs text-neutral-500; }
+}
+
+@layer components {
+  .hatch { background: repeating-linear-gradient(45deg, var(--color-neutral-300) 0 2px, var(--color-neutral-100) 2px 5px); }
+  .hatch-red { background: repeating-linear-gradient(45deg, var(--color-red-600) 0 3px, var(--color-red-200) 3px 6px); }
+  .enter { animation: rise 0.4s var(--ease-out-expo) both; }
+  .grow-x { transform-origin: left; animation: grow 0.5s var(--ease-out-expo) both; }
+  .pop[open] { animation: rise 0.2s var(--ease-out-expo); }
+  tbody tr { transition: background-color 0.15s; }
+  tbody tr:hover { background-color: var(--color-neutral-50); }
+  button:not(:disabled):active { transform: scale(0.98); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-property: opacity, color, background-color, border-color !important; }
 }

@@ -10,3 +10,6 @@
 - Parsing and page rendering moved to a separate process with time and memory limits.
 - Interface pass: grouped navigation with a mobile menu, dashboard work queue, one accent on neutral
   surfaces, readable field labels, right-aligned figures, recommended quotation highlighted, mobile source viewer.
+- Custom visuals and interactions: line icons and logo, score composition bars, three-way match bars,
+  dashboard pipeline, drag and drop upload, jump-to-page (Cmd/Ctrl+K), source highlight that follows the
+  value in focus, reduced-motion support.

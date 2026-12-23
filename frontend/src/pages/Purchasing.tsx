@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, money, qty, type Json } from "../api";
 import SourceViewer from "../SourceViewer";
+import { Progress, ThreeWay } from "../visuals";
 import { Badge, Button, Card, Empty, ErrorText, Field, formData, Load, Page, useAction, useCan, useLoad } from "../ui";
 
 export function Orders() {
@@ -64,7 +65,7 @@ const Lines = ({ lines, currency }: { lines: Json[]; currency: string }) => (
     <thead><tr><th>Item</th><th className="num">Ordered</th><th className="num">Accepted</th><th className="num">Unit price</th></tr></thead>
     <tbody>
       {lines.map((l) => (
-        <tr key={l.id}><td>{l.description}</td><td className="num">{qty(l.quantity)}</td><td className="num">{qty(l.received)}</td><td className="num">{money(l.unit_price, currency)}</td></tr>
+        <tr key={l.id}><td>{l.description}</td><td className="num">{qty(l.quantity)}</td><td className="num">{qty(l.received)}<Progress value={l.received} of={l.quantity} /></td><td className="num">{money(l.unit_price, currency)}</td></tr>
       ))}
     </tbody>
   </table>
@@ -143,6 +144,12 @@ export function Invoices() {
             {!r ? <p className="mt-2 text-amber-800">Not reconciled yet.</p> : (
               <div className="mt-2 space-y-2">
                 <p><Badge>{r.status}</Badge> Potential financial exposure: <strong>{money(r.exposure, i.currency)}</strong></p>
+                {r.result.lines.map((l: Json, n: number) => l.ordered != null && (
+                  <div key={n} className="rounded-lg bg-neutral-50 p-3">
+                    <p className="mb-2 font-medium">{l.description}</p>
+                    <ThreeWay ordered={l.ordered} received={l.received} invoiced={l.invoiced} />
+                  </div>
+                ))}
                 {r.result.lines.length > 0 && (
                   <table>
                     <thead><tr><th>Item</th>{["Ordered", "Received", "Invoiced", "Order price", "Invoice price"].map((h) => <th key={h} className="num">{h}</th>)}<th>Result</th></tr></thead>

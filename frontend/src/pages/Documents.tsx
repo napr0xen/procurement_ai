@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { api, type Json } from "../api";
 import { Badge, Button, Card, Empty, ErrorText, Field, label, Load, Page, useAction, useCan, useLoad } from "../ui";
 import SourceViewer from "../SourceViewer";
+import { Icon } from "../visuals";
 
 export const TYPES = ["quotation", "purchase_order", "grn", "invoice", "rfq", "requisition"];
 
 export function Uploader({ requestId, docType, onDone }: { requestId?: number; docType?: string; onDone: () => void }) {
   const { run, error, busy } = useAction();
   const [type, setType] = useState(docType ?? "unknown");
+  const [over, setOver] = useState(false);
   const send = (files: FileList) =>
     run(async () => {
       for (const file of files) {
@@ -30,11 +32,18 @@ export function Uploader({ requestId, docType, onDone }: { requestId?: number; d
             </select>
           </Field>
         )}
-        <Field label={busy ? "Uploading…" : "Upload PDF, image, Excel or CSV"}>
-          <input type="file" multiple disabled={busy} accept=".pdf,.png,.jpg,.jpeg,.xlsx,.xls,.csv"
-            onChange={(e) => { const el = e.target; if (el.files?.length) void send(el.files).then(() => { el.value = ""; }); }} />
-        </Field>
       </div>
+      <label
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }}
+        onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy && e.dataTransfer.files.length) void send(e.dataTransfer.files); }}
+        className={`flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed p-5 text-center transition-colors focus-within:border-accent-600 hover:border-accent-400 ${over ? "border-accent-600 bg-accent-50" : "border-neutral-300"}`}>
+        <Icon name="upload" className={`text-accent-700 ${busy ? "animate-pulse" : ""}`} />
+        <span className="font-medium">{busy ? "Uploading…" : over ? "Drop to upload" : "Drop files here or choose them"}</span>
+        <span className="text-xs text-neutral-500">PDF, image, Excel or CSV</span>
+        <input type="file" multiple disabled={busy} aria-label="Upload files" className="sr-only" accept=".pdf,.png,.jpg,.jpeg,.xlsx,.xls,.csv"
+          onChange={(e) => { const el = e.target; if (el.files?.length) void send(el.files).then(() => { el.value = ""; }); }} />
+      </label>
       <ErrorText>{error}</ErrorText>
     </div>
   );

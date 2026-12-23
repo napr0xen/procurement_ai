@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { errorText, money } from "./api";
+import { contributions } from "./visuals";
 
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -52,5 +53,15 @@ describe("recovery", () => {
     render(<MemoryRouter><App /></MemoryRouter>);
     const before = await screen.findByRole("button", { name: "Try again" }).then((b) => (fireEvent.click(b), 1));
     await waitFor(() => expect(calls).toBeGreaterThan(before));
+  });
+});
+
+describe("score breakdown", () => {
+  it("adds up to the server's score, with missing data shown as assumed", () => {
+    const { parts, assumed } = contributions({ score: 70, criteria: {
+      price: { weight: 60, score: 100, label: "Price" }, warranty: { weight: 40, score: null, label: "Warranty" },
+    } });
+    expect(parts.map((p) => p.points)).toEqual([60, 0]);
+    expect(assumed).toBe(10);
   });
 });

@@ -114,7 +114,7 @@ export function RequestDetail() {
             <ul className="mt-2 divide-y divide-neutral-100">
               {r.documents.map((d: Json) => (
                 <li key={d.id} className="flex flex-wrap items-center gap-2 py-1.5">
-                  <button type="button" className="link" onClick={() => setViewing(d.id)}>{d.filename}</button>
+                  <button type="button" className="link py-1" onClick={() => setViewing(d.id)}>{d.filename}</button>
                   <Badge>{d.status}</Badge>
                   {d.error && <span className="text-red-700">{d.error}</span>}
                 </li>

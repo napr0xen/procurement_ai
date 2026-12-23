@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, download, money, qty, type Json } from "../api";
+import { ScoreBreakdown } from "../visuals";
 import { Badge, Button, Card, Empty, ErrorText, Field, formData, useAction, useCan } from "../ui";
 
 const EDITABLE: [string, string, string][] = [
@@ -28,6 +29,7 @@ export default function Comparison({ data, request, reload, view }:
         actions={<Button onClick={() => void run(() => download(`/requests/${request.id}/report.pdf`, `comparison-${request.id}.pdf`))}>Download report (PDF)</Button>}>
         <p className="mb-3 rounded-lg bg-accent-50 px-3 py-2">{data.summary}</p>
         <ErrorText>{error}</ErrorText>
+        <ScoreBreakdown suppliers={suppliers} />
         {foreign.map((currency) => (
           <form key={currency} className="mb-3 flex flex-wrap items-end gap-2 rounded-lg bg-amber-50 p-3"
             onSubmit={(e) => {
@@ -90,7 +92,7 @@ export default function Comparison({ data, request, reload, view }:
                 const c = s.criteria[key];
                 return (
                   <><div className="flex items-center gap-2">
-                    <div className="h-2 w-24 rounded bg-neutral-200"><div className="h-2 rounded bg-accent-600" style={{ width: `${c.score ?? 0}%` }} /></div>
+                    <div className="h-2 w-24 rounded bg-neutral-200"><div className="grow-x h-2 rounded bg-accent-600" style={{ width: `${c.score ?? 0}%` }} /></div>
                     <span>{c.score ?? <Badge tone="amber">missing</Badge>}</span>
                   </div><div className="text-xs text-neutral-500">{c.explanation}</div></>
                 );

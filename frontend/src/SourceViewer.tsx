@@ -5,10 +5,15 @@ import { Badge, Button, ErrorText, label, Load, useAction, useLoad } from "./ui"
 /** Original document next to what was extracted from it. Selecting a value shows where it came from. */
 export default function SourceViewer({ documentId, onClose }: { documentId: number; onClose: () => void }) {
   const doc = useLoad(`/documents/${documentId}`);
-  const [picked, setPicked] = useState<Json>(null);
+  const [chosen, setChosen] = useState<Json>(null);
+  const [peek, setPeek] = useState<Json>(null);
+  const picked = peek ?? chosen;
+  const box = useRef<HTMLDivElement>(null);
+  const pick = (f: Json) => { setChosen(f); if (f.page && paged) setPage(f.page); };
   const [page, setPage] = useState(1);
   const [image, setImage] = useState("");
   const { run, error } = useAction();
+  useEffect(() => { box.current?.scrollIntoView?.({ block: "nearest" }); }, [chosen, image]);
   const paged = doc.data && !doc.data.sheet && (doc.data.mime === "application/pdf" || doc.data.mime.startsWith("image/"));
 
   useEffect(() => {
@@ -50,7 +55,7 @@ export default function SourceViewer({ documentId, onClose }: { documentId: numb
                   <div className="relative">
                     <img src={image} alt={`Page ${page} of ${d.filename}`} className="w-full" />
                     {picked?.bbox && picked.page === page && (
-                      <div aria-hidden className="absolute border-2 border-accent-600 bg-accent-400/25" style={{
+                      <div ref={box} aria-hidden className="absolute rounded-sm border-2 border-accent-600 bg-accent-400/25 transition-[left,top,width,height] duration-300 ease-out-expo" style={{
                         left: `${picked.bbox[0] * 100 - 0.4}%`, top: `${picked.bbox[1] * 100 - 0.3}%`,
                         width: `${(picked.bbox[2] - picked.bbox[0]) * 100 + 0.8}%`,
                         height: `${(picked.bbox[3] - picked.bbox[1]) * 100 + 0.6}%`,
@@ -82,8 +87,15 @@ export default function SourceViewer({ documentId, onClose }: { documentId: numb
                       <tr key={f.id} className={picked?.id === f.id ? "bg-accent-50" : ""}>
                         <td>{f.line_no ? `Line ${f.line_no} · ` : ""}{label(f.name)}</td>
                         <td>
-                          <button type="button" className="text-left underline decoration-dotted"
-                            onClick={() => { setPicked(f); if (f.page && paged) setPage(f.page); }}>
+                          <button type="button" data-field className="text-left underline decoration-dotted"
+                            onClick={() => pick(f)} onFocus={() => pick(f)}
+                            onPointerEnter={() => { if (!f.page || f.page === page) setPeek(f); }} onPointerLeave={() => setPeek(null)}
+                            onKeyDown={(e) => {
+                              if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+                              e.preventDefault();
+                              const all = [...e.currentTarget.closest("tbody")!.querySelectorAll<HTMLElement>("[data-field]")];
+                              all[all.indexOf(e.currentTarget) + (e.key === "ArrowDown" ? 1 : -1)]?.focus();
+                            }}>
                             {f.value}
                           </button>
                           {f.cell && <span className="ml-1 text-xs text-neutral-400">{f.cell}</span>}
