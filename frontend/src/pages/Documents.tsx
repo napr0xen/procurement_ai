@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type Json } from "../api";
-import { Badge, Button, Card, Empty, ErrorText, Field, Load, Page, useAction, useCan, useLoad } from "../ui";
+import { Badge, Button, Card, Empty, ErrorText, Field, label, Load, Page, useAction, useCan, useLoad } from "../ui";
 import SourceViewer from "../SourceViewer";
 
 export const TYPES = ["quotation", "purchase_order", "grn", "invoice", "rfq", "requisition"];
@@ -26,7 +26,7 @@ export function Uploader({ requestId, docType, onDone }: { requestId?: number; d
           <Field label="Document type">
             <select value={type} onChange={(e) => setType(e.target.value)}>
               <option value="unknown">Detect automatically</option>
-              {TYPES.map((t) => <option key={t} value={t}>{t.replaceAll("_", " ")}</option>)}
+              {TYPES.map((t) => <option key={t} value={t}>{label(t)}</option>)}
             </select>
           </Field>
         )}
@@ -63,7 +63,7 @@ export default function Documents() {
       {(can("procure") || can("finance")) && (
         <Card title="Upload">
           <Uploader onDone={() => void list.reload()} />
-          <p className="mt-2 text-slate-500">Quotations are uploaded from their procurement request. Purchase orders, delivery notes and invoices can be uploaded here.</p>
+          <p className="mt-2 text-neutral-500">Quotations are uploaded from their procurement request. Purchase orders, delivery notes and invoices can be uploaded here.</p>
         </Card>
       )}
       <ErrorText>{error}</ErrorText>
@@ -74,11 +74,11 @@ export default function Documents() {
             <tbody>
               {data.map((d: Json) => (
                 <tr key={d.id}>
-                  <td>{d.filename}</td>
-                  <td>{d.doc_type.replaceAll("_", " ")}</td>
+                  <td className="break-all">{d.filename}</td>
+                  <td>{label(d.doc_type)}</td>
                   <td><Badge>{d.status}</Badge></td>
                   <td className="max-w-sm text-amber-800">{d.error}</td>
-                  <td>{d.created_at.slice(0, 10)}</td>
+                  <td className="whitespace-nowrap">{d.created_at.slice(0, 10)}</td>
                   <td className="flex flex-wrap gap-2">
                     <Button onClick={() => setViewing(d.id)}>Review</Button>
                     {(can("procure") || can("finance")) && <Button onClick={() => void reprocess(d)}>Reprocess</Button>}

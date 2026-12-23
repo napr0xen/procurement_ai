@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { api, type Json } from "../api";
-import { Badge, Button, Card, ErrorText, Field, formData, Load, Page, Session, useAction, useCan, useLoad } from "../ui";
+import { Badge, Button, Card, ErrorText, Field, formData, label, Load, Page, Session, useAction, useCan, useLoad } from "../ui";
 
 const ORG: [string, string, string][] = [
   ["name", "Organisation name", "text"], ["trn", "Tax registration number", "text"], ["base_currency", "Base currency", "text"],
@@ -8,6 +8,11 @@ const ORG: [string, string, string][] = [
   ["match_review", "Review threshold (0–1)", "number"], ["price_tolerance_pct", "Price tolerance %", "number"],
   ["qty_tolerance_pct", "Quantity tolerance %", "number"], ["max_advance_pct", "Largest usual advance %", "number"],
 ];
+
+const WEIGHTS: Record<string, string> = {
+  price: "Price competitiveness", compliance: "Specification compliance", delivery: "Delivery lead time",
+  warranty: "Warranty", payment: "Payment terms", history: "Supplier history",
+};
 
 export function Settings() {
   const session = useContext(Session);
@@ -33,9 +38,9 @@ export function Settings() {
             <Field key={key} label={label}><input name={key} type={type} step="any" defaultValue={org[key] ?? ""} disabled={!admin} /></Field>
           ))}
           <label className="flex items-center gap-2"><input type="checkbox" name="compare_incl_vat" defaultChecked={org.compare_incl_vat} disabled={!admin} />Compare quotations including VAT</label>
-          {admin && <Button type="submit" kind="primary" className="self-end" disabled={busy}>Save settings</Button>}
+          {admin && <Button type="submit" kind="primary" className="justify-self-start self-end" disabled={busy}>Save settings</Button>}
         </form>
-        <p className="mt-2 text-xs text-slate-500">VAT treatment depends on the supply. Confirm rates with your tax adviser; this product does not certify tax compliance.</p>
+        <p className="mt-2 text-xs text-neutral-500">VAT treatment depends on the supply. Confirm rates with your tax adviser; this product does not certify tax compliance.</p>
       </Card>
       <Card title="Default scoring weights">
         <Load of={weights}>{(w) => (
@@ -44,7 +49,7 @@ export function Settings() {
             void run(async () => { await api.put("/weights", { weights: f }); await weights.reload(); });
           }}>
             {Object.entries(w).map(([k, v]) => (
-              <Field key={k} label={k}><input name={k} type="number" min={0} step="any" required defaultValue={v as number} disabled={!admin} className="w-28" /></Field>
+              <Field key={k} label={WEIGHTS[k] ?? label(k)}><input name={k} type="number" min={0} step="any" required defaultValue={v as number} disabled={!admin} className="w-28" /></Field>
             ))}
             {admin && <Button type="submit">Save weights</Button>}
           </form>
@@ -143,7 +148,7 @@ export function Users() {
           </Card>
           <Card title="Role permissions">
             <table>
-              <thead><tr><th>Role</th>{PERMISSIONS.map((p) => <th key={p}>{p}</th>)}</tr></thead>
+              <thead><tr><th>Role</th>{PERMISSIONS.map((p) => <th key={p}>{label(p)}</th>)}</tr></thead>
               <tbody>
                 {r.map((role: Json) => (
                   <tr key={role.id}>

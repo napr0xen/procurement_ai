@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, download, type Json } from "./api";
-import { Badge, Button, ErrorText, Load, useAction, useLoad } from "./ui";
+import { Badge, Button, ErrorText, label, Load, useAction, useLoad } from "./ui";
 
 /** Original document next to what was extracted from it. Selecting a value shows where it came from. */
 export default function SourceViewer({ documentId, onClose }: { documentId: number; onClose: () => void }) {
@@ -27,14 +27,14 @@ export default function SourceViewer({ documentId, onClose }: { documentId: numb
   }, [onClose]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Source document" className="fixed inset-0 z-20 flex bg-slate-900/60 p-3">
-      <div className="flex min-h-0 w-full flex-col rounded-lg bg-white">
+    <div role="dialog" aria-modal="true" aria-label="Source document" className="fixed inset-0 z-20 flex bg-neutral-900/60 p-2 md:p-6">
+      <div className="flex min-h-0 w-full flex-col rounded-2xl bg-white">
         <Load of={doc}>{(d) => (
           <>
-            <header className="flex flex-wrap items-center gap-2 border-b border-slate-200 p-3">
-              <h2 className="mr-auto">{d.filename}</h2>
+            <header className="flex flex-wrap items-center gap-2 border-b border-neutral-200 p-3">
+              <h2 className="mr-auto min-w-0 break-all">{d.filename}</h2>
               <Badge>{d.status}</Badge>
-              <span className="text-xs text-slate-500">read with {d.engine ?? "—"}</span>
+              <span className="text-xs text-neutral-500">read with {d.engine ?? "—"}</span>
               {paged && d.page_count > 1 && (
                 <>
                   <Button disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
@@ -43,16 +43,16 @@ export default function SourceViewer({ documentId, onClose }: { documentId: numb
                 </>
               )}
               <Button onClick={() => void run(() => download(`/documents/${d.id}/file`, d.filename))}>Download original</Button>
-              <Button kind="primary" onClick={onClose}>Close</Button>
+              <Button kind="primary" autoFocus onClick={onClose}>Close</Button>
             </header>
             <ErrorText>{error || d.error}</ErrorText>
-            <div className="grid min-h-0 flex-1 gap-3 overflow-hidden p-3 lg:grid-cols-[1fr_24rem]">
-              <div className="overflow-auto rounded border border-slate-200 bg-slate-100">
+            <div className="grid min-h-0 flex-1 content-start gap-3 overflow-auto p-3 lg:content-stretch lg:overflow-hidden lg:grid-cols-[1fr_26rem]">
+              <div className="overflow-auto rounded border border-neutral-200 bg-neutral-100">
                 {paged && image && (
                   <div className="relative">
                     <img src={image} alt={`Page ${page} of ${d.filename}`} className="w-full" />
                     {picked?.bbox && picked.page === page && (
-                      <div aria-hidden className="absolute border-2 border-indigo-600 bg-indigo-400/25" style={{
+                      <div aria-hidden className="absolute border-2 border-accent-600 bg-accent-400/25" style={{
                         left: `${picked.bbox[0] * 100 - 0.4}%`, top: `${picked.bbox[1] * 100 - 0.3}%`,
                         width: `${(picked.bbox[2] - picked.bbox[0]) * 100 + 0.8}%`,
                         height: `${(picked.bbox[3] - picked.bbox[1]) * 100 + 0.6}%`,
@@ -66,8 +66,8 @@ export default function SourceViewer({ documentId, onClose }: { documentId: numb
                       {d.sheet.map((row: Json, i: number) => (
                         <tr key={i}>
                           {row.cells.map((c: Json) => (
-                            <td key={c.ref} className={picked?.cell === c.ref && picked.page === row.page ? "bg-indigo-200" : ""}>
-                              <span className="mr-1 text-[10px] text-slate-400">{c.ref}</span>{c.text}
+                            <td key={c.ref} className={picked?.cell === c.ref && picked.page === row.page ? "bg-accent-200" : ""}>
+                              <span className="mr-1 text-[10px] text-neutral-400">{c.ref}</span>{c.text}
                             </td>
                           ))}
                         </tr>
@@ -76,19 +76,19 @@ export default function SourceViewer({ documentId, onClose }: { documentId: numb
                   </table>
                 )}
               </div>
-              <div className="overflow-auto">
+              <div className="min-w-0 overflow-auto [&_td]:px-2 [&_th]:px-2">
                 <table>
                   <thead><tr><th>Field</th><th>Extracted value</th><th>Confidence</th></tr></thead>
                   <tbody>
                     {d.fields.map((f: Json) => (
-                      <tr key={f.id} className={picked?.id === f.id ? "bg-indigo-50" : ""}>
-                        <td>{f.line_no ? `Line ${f.line_no} · ` : ""}{f.name.replaceAll("_", " ")}</td>
+                      <tr key={f.id} className={picked?.id === f.id ? "bg-accent-50" : ""}>
+                        <td>{f.line_no ? `Line ${f.line_no} · ` : ""}{label(f.name)}</td>
                         <td>
                           <button type="button" className="text-left underline decoration-dotted"
                             onClick={() => { setPicked(f); if (f.page && paged) setPage(f.page); }}>
                             {f.value}
                           </button>
-                          {f.cell && <span className="ml-1 text-xs text-slate-400">{f.cell}</span>}
+                          {f.cell && <span className="ml-1 text-xs text-neutral-400">{f.cell}</span>}
                         </td>
                         <td><Badge tone={f.confidence >= 0.85 ? "green" : f.confidence >= 0.6 ? "amber" : "red"}>
                           {`${Math.round(f.confidence * 100)}%`}
@@ -97,7 +97,7 @@ export default function SourceViewer({ documentId, onClose }: { documentId: numb
                     ))}
                   </tbody>
                 </table>
-                {!d.fields.length && <p className="p-3 text-slate-500">Nothing was extracted.</p>}
+                {!d.fields.length && <p className="p-3 text-neutral-500">Nothing was extracted.</p>}
               </div>
             </div>
           </>

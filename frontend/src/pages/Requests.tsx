@@ -59,13 +59,13 @@ export function Requests() {
       <Load of={list}>{(data) => data.length === 0 ? <Empty>No procurement requests yet.</Empty> : (
         <Card>
           <table>
-            <thead><tr><th>Request</th><th>Status</th><th>Quotations</th><th>Needed by</th><th>Created</th></tr></thead>
+            <thead><tr><th>Request</th><th>Status</th><th className="num">Quotations</th><th>Needed by</th><th>Created</th></tr></thead>
             <tbody>
               {data.map((r: Json) => (
                 <tr key={r.id}>
-                  <td><Link className="font-medium text-indigo-700 underline" to={`/requests/${r.id}`}>{r.title}</Link></td>
+                  <td><Link className="link font-medium" to={`/requests/${r.id}`}>{r.title}</Link></td>
                   <td><Badge>{r.status}</Badge></td>
-                  <td>{r.quotations}</td>
+                  <td className="num">{r.quotations}</td>
                   <td>{r.needed_by ?? "—"}</td>
                   <td>{r.created_at.slice(0, 10)}</td>
                 </tr>
@@ -97,24 +97,24 @@ export function RequestDetail() {
       <Page title={r.title} actions={<Badge>{r.status}</Badge>}>
         <Card title="Required items">
           <table>
-            <thead><tr><th>Description</th><th>Quantity</th><th>Further specifications</th></tr></thead>
+            <thead><tr><th>Description</th><th className="num">Quantity</th><th>Further specifications</th></tr></thead>
             <tbody>
               {r.items.map((i: Json) => (
-                <tr key={i.id}><td>{i.description}</td><td>{qty(i.quantity)}</td><td>{i.specifications ?? "—"}</td></tr>
+                <tr key={i.id}><td>{i.description}</td><td className="num">{qty(i.quantity)}</td><td>{i.specifications ?? "—"}</td></tr>
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-slate-600">
+          <p className="mt-2 text-neutral-600">
             Minimum warranty: {r.min_warranty_months ?? "not set"} months · Maximum delivery: {r.max_delivery_days ?? "not set"} days
           </p>
         </Card>
         <Card title="Supplier quotation documents">
           {can("procure") && <Uploader requestId={r.id} docType="quotation" onDone={reload} />}
           {r.documents.length === 0 ? <Empty>Upload supplier quotations to compare them.</Empty> : (
-            <ul className="mt-2 divide-y divide-slate-100">
+            <ul className="mt-2 divide-y divide-neutral-100">
               {r.documents.map((d: Json) => (
                 <li key={d.id} className="flex flex-wrap items-center gap-2 py-1.5">
-                  <button type="button" className="text-indigo-700 underline" onClick={() => setViewing(d.id)}>{d.filename}</button>
+                  <button type="button" className="link" onClick={() => setViewing(d.id)}>{d.filename}</button>
                   <Badge>{d.status}</Badge>
                   {d.error && <span className="text-red-700">{d.error}</span>}
                 </li>
@@ -139,14 +139,14 @@ export function Quotations() {
       <Load of={list}>{(data) => data.length === 0 ? <Empty>Quotations appear here after you upload them to a request.</Empty> : (
         <Card>
           <table>
-            <thead><tr><th>Supplier</th><th>Reference</th><th>Request</th><th>Total stated</th><th>Valid until</th><th>Reviewed</th><th>Source</th></tr></thead>
+            <thead><tr><th>Supplier</th><th>Reference</th><th>Request</th><th className="num">Total stated</th><th>Valid until</th><th>Reviewed</th><th>Source</th></tr></thead>
             <tbody>
               {data.map((q: Json) => (
                 <tr key={q.id}>
                   <td>{q.supplier}</td>
                   <td>{q.reference ?? "—"}</td>
-                  <td><Link className="text-indigo-700 underline" to={`/requests/${q.request_id}`}>{q.request}</Link></td>
-                  <td>{money(q.stated_total, q.currency ?? "")}</td>
+                  <td><Link className="link" to={`/requests/${q.request_id}`}>{q.request}</Link></td>
+                  <td className="num">{money(q.stated_total, q.currency ?? "")}</td>
                   <td>{q.valid_until ?? "—"}</td>
                   <td>{q.reviewed ? "Corrected" : "As extracted"}</td>
                   <td>{q.document_id && <Button onClick={() => setViewing(q.document_id)}>View</Button>}</td>

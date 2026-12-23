@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router";
 import { api, type Json } from "../api";
-import { Button, Card, Empty, ErrorText, Field, formData, Load, Page, useAction, useCan, useLoad } from "../ui";
+import { Button, Card, Empty, ErrorText, Field, formData, label, Load, Page, useAction, useCan, useLoad } from "../ui";
 import PriceChart from "../PriceChart";
 
 export function Suppliers() {
@@ -32,7 +32,7 @@ export function Suppliers() {
             <tbody>
               {data.map((s: Json) => (
                 <tr key={s.id}>
-                  <td><Link to={`/suppliers/${s.id}`} className="font-medium text-indigo-700 underline">{s.name}</Link></td>
+                  <td><Link to={`/suppliers/${s.id}`} className="link font-medium">{s.name}</Link></td>
                   <td>{s.trn ?? "—"}</td><td>{s.country ?? "—"}</td><td>{s.currency ?? "—"}</td>
                 </tr>
               ))}
@@ -53,15 +53,15 @@ export function SupplierProfile() {
     <Load of={profile}>{(p) => (
       <Page title={p.supplier.name}>
         <Card title="Observed history">
-          <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {Object.entries(p.observed).map(([k, v]) => (
               <div key={k}>
-                <dt className="text-xs capitalize text-slate-500">{k.replaceAll("_", " ")}</dt>
+                <dt className="text-xs text-neutral-500">{label(k)}</dt>
                 <dd className="text-lg font-semibold">{Array.isArray(v) ? v.join(", ") || "—" : (v as string) ?? "—"}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-xs text-slate-500">Predictions: {p.predictions}</p>
+          <p className="mt-3 text-xs text-neutral-500">Predictions: {p.predictions}</p>
         </Card>
         <Card title="Quoted price history">
           {p.price_history.length === 0 ? <Empty>No confirmed quoted prices.</Empty> : <PriceChart points={p.price_history} />}
@@ -82,7 +82,7 @@ export function SupplierProfile() {
           )}
           <ErrorText>{error}</ErrorText>
         </Card>
-        <p className="text-xs text-slate-500">Prices are in the organisation's base currency.</p>
+        <p className="text-xs text-neutral-500">Prices are in the organisation's base currency.</p>
       </Page>
     )}</Load>
   );

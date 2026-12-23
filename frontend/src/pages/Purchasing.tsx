@@ -13,8 +13,8 @@ export function Orders() {
     <Page title="Purchase orders">
       {can("finance") && (
         <Card title="Record a purchase order">
-          <p className="mb-2 text-slate-500">You can also upload a purchase order in the Document centre, or create one from an approved request.</p>
-          <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => {
+          <p className="mb-2 text-neutral-500">You can also upload a purchase order in the Document centre, or create one from an approved request.</p>
+          <form className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => {
             const form = e.currentTarget;
             const { description, quantity, unit_price, ...head } = formData(e, null);
             void run(async () => {
@@ -25,13 +25,13 @@ export function Orders() {
           }}>
             <Field label="Number"><input name="number" required /></Field>
             <SupplierSelect suppliers={suppliers.data} />
-            <Field label="Currency"><input name="currency" required defaultValue="AED" pattern="[A-Z]{3}" className="w-20" /></Field>
-            <Field label="VAT %"><input name="vat_rate" type="number" required defaultValue={5} step="any" className="w-20" /></Field>
+            <Field label="Currency"><input name="currency" required defaultValue="AED" pattern="[A-Z]{3}" /></Field>
+            <Field label="VAT %"><input name="vat_rate" type="number" required defaultValue={5} step="any" /></Field>
             <Field label="Expected delivery"><input name="expected_date" type="date" /></Field>
             <Field label="Item"><input name="description" required /></Field>
-            <Field label="Quantity"><input name="quantity" type="number" step="any" required className="w-24" /></Field>
-            <Field label="Unit price"><input name="unit_price" type="number" step="any" required className="w-28" /></Field>
-            <Button type="submit" kind="primary" disabled={busy}>Record</Button>
+            <Field label="Quantity"><input name="quantity" type="number" step="any" required /></Field>
+            <Field label="Unit price"><input name="unit_price" type="number" step="any" required /></Field>
+            <Button type="submit" kind="primary" className="justify-self-start" disabled={busy}>Record</Button>
           </form>
           <ErrorText>{error}</ErrorText>
         </Card>
@@ -39,7 +39,7 @@ export function Orders() {
       <Load of={list}>{(data) => data.length === 0 ? <Empty>No purchase orders yet.</Empty> : data.map((po: Json) => (
         <Card key={po.id} title={`${po.number} · ${po.supplier}`}
           actions={po.document_id && <Button onClick={() => setViewing(po.document_id)}>View source</Button>}>
-          <p className="mb-2 text-slate-600">
+          <p className="mb-2 text-neutral-600">
             {money(po.total, po.currency)} excluding VAT · ordered {po.order_date ?? "—"} · expected {po.expected_date ?? "—"} · outstanding {qty(po.outstanding)}
           </p>
           <Lines lines={po.lines} currency={po.currency} />
@@ -61,10 +61,10 @@ const SupplierSelect = ({ suppliers }: { suppliers?: Json[] }) => (
 
 const Lines = ({ lines, currency }: { lines: Json[]; currency: string }) => (
   <table>
-    <thead><tr><th>Item</th><th>Ordered</th><th>Accepted</th><th>Unit price</th></tr></thead>
+    <thead><tr><th>Item</th><th className="num">Ordered</th><th className="num">Accepted</th><th className="num">Unit price</th></tr></thead>
     <tbody>
       {lines.map((l) => (
-        <tr key={l.id}><td>{l.description}</td><td>{qty(l.quantity)}</td><td>{qty(l.received)}</td><td>{money(l.unit_price, currency)}</td></tr>
+        <tr key={l.id}><td>{l.description}</td><td className="num">{qty(l.quantity)}</td><td className="num">{qty(l.received)}</td><td className="num">{money(l.unit_price, currency)}</td></tr>
       ))}
     </tbody>
   </table>
@@ -82,12 +82,12 @@ export function Deliveries() {
           actions={<Badge tone={Number(po.outstanding) ? "amber" : "green"}>{Number(po.outstanding) ? `${qty(po.outstanding)} outstanding` : "fully received"}</Badge>}>
           <Lines lines={po.lines} currency={po.currency} />
           {po.receipts.map((g: Json) => (
-            <p key={g.id} className="mt-1 text-slate-600">
+            <p key={g.id} className="mt-1 text-neutral-600">
               {g.number} on {g.received_date}: {g.lines.map((x: Json) => `${qty(x.quantity)} received, ${qty(x.rejected_quantity)} rejected`).join("; ")}
             </p>
           ))}
           {can("finance") && Number(po.outstanding) > 0 && (
-            <form className="mt-3 space-y-2 border-t border-slate-200 pt-3" onSubmit={(e) => {
+            <form className="mt-3 space-y-2 border-t border-neutral-200 pt-3" onSubmit={(e) => {
               const form = e.currentTarget;
               const f = formData(e, null);
               void run(async () => {
@@ -127,7 +127,7 @@ export function Invoices() {
   const act = (fn: () => Promise<unknown>) => run(async () => { await fn(); await list.reload(); });
   return (
     <Page title="Invoice reconciliation">
-      <p className="text-slate-600">Each invoice is checked against its purchase order and deliveries. Nothing is approved or paid automatically.</p>
+      <p className="text-neutral-600">Each invoice is checked against its purchase order and deliveries. Nothing is approved or paid automatically.</p>
       <ErrorText>{error}</ErrorText>
       <Load of={list}>{(data) => data.length === 0 ? <Empty>Upload an invoice in the Document centre.</Empty> : data.map((i: Json) => {
         const r = i.reconciliation;
@@ -139,17 +139,17 @@ export function Invoices() {
               {can("finance") && <Button kind="primary" disabled={busy} onClick={() => void act(() => api.post(`/invoices/${i.id}/reconcile`))}>{r ? "Re-run match" : "Run three-way match"}</Button>}
             </>
           }>
-            <p className="text-slate-600">Purchase order: {i.po_number ?? "none linked"} · {i.invoice_date ?? "undated"} · stated total {money(i.stated_total, i.currency)}</p>
+            <p className="text-neutral-600">Purchase order: {i.po_number ?? "none linked"} · {i.invoice_date ?? "undated"} · stated total {money(i.stated_total, i.currency)}</p>
             {!r ? <p className="mt-2 text-amber-800">Not reconciled yet.</p> : (
               <div className="mt-2 space-y-2">
                 <p><Badge>{r.status}</Badge> Potential financial exposure: <strong>{money(r.exposure, i.currency)}</strong></p>
                 {r.result.lines.length > 0 && (
                   <table>
-                    <thead><tr><th>Item</th><th>Ordered</th><th>Received</th><th>Invoiced</th><th>Order price</th><th>Invoice price</th><th>Result</th></tr></thead>
+                    <thead><tr><th>Item</th>{["Ordered", "Received", "Invoiced", "Order price", "Invoice price"].map((h) => <th key={h} className="num">{h}</th>)}<th>Result</th></tr></thead>
                     <tbody>
                       {r.result.lines.map((l: Json, n: number) => (
-                        <tr key={n}><td>{l.description}</td><td>{qty(l.ordered)}</td><td>{qty(l.received)}</td><td>{qty(l.invoiced)}</td>
-                          <td>{money(l.po_price)}</td><td>{money(l.invoice_price)}</td><td>{l.status}</td></tr>
+                        <tr key={n}><td>{l.description}</td><td className="num">{qty(l.ordered)}</td><td className="num">{qty(l.received)}</td><td className="num">{qty(l.invoiced)}</td>
+                          <td className="num">{money(l.po_price)}</td><td className="num">{money(l.invoice_price)}</td><td><Badge tone={l.status === "matched" ? "green" : "red"}>{l.status}</Badge></td></tr>
                       ))}
                     </tbody>
                   </table>

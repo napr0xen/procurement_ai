@@ -12,7 +12,7 @@ export default function Reports() {
         <Load of={requests}>{(data) => {
           const ready = data.filter((r: Json) => r.quotations > 0);
           return ready.length === 0 ? <Empty>No request has quotations yet.</Empty> : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-neutral-100">
               {ready.map((r: Json) => (
                 <li key={r.id} className="flex items-center gap-2 py-1.5">
                   <span className="mr-auto">{r.title} ({r.quotations} quotations)</span>
@@ -32,7 +32,7 @@ export default function Reports() {
                 <tbody>{d.estimated_savings_basis.map((x: Json) => <tr key={x.request}><td>{x.request}</td><td>{money(x.amount)}</td></tr>)}</tbody>
               </table>
             )}
-            <p className="mt-2 text-xs text-slate-500">{d.savings_definition}</p>
+            <p className="mt-2 text-xs text-neutral-500">{d.savings_definition}</p>
           </>
         )}</Load>
       </Card>

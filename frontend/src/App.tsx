@@ -12,21 +12,24 @@ import Risk from "./pages/Risk";
 import { Settings, Users } from "./pages/Settings";
 import { SupplierProfile, Suppliers } from "./pages/Suppliers";
 
-const NAV: [string, string, string?][] = [
-  ["/", "Dashboard"], ["/requests", "Procurement requests"], ["/documents", "Document centre"],
-  ["/quotations", "Supplier quotations"], ["/suppliers", "Suppliers"], ["/orders", "Purchase orders"],
-  ["/deliveries", "Delivery verification"], ["/invoices", "Invoice reconciliation"], ["/risk", "Risks & anomalies"],
-  ["/reports", "Reports & analytics"], ["/assistant", "Assistant"], ["/settings", "Organisation settings"],
-  ["/users", "Users & permissions", "admin"],
+const NAV: [string, [string, string, string?][]][] = [
+  ["", [["/", "Dashboard"]]],
+  ["Buying", [["/requests", "Procurement requests"], ["/documents", "Document centre"],
+    ["/quotations", "Supplier quotations"], ["/suppliers", "Suppliers"]]],
+  ["Fulfilment", [["/orders", "Purchase orders"], ["/deliveries", "Delivery verification"], ["/invoices", "Invoice reconciliation"]]],
+  ["Oversight", [["/risk", "Risks & anomalies"], ["/reports", "Reports & analytics"], ["/assistant", "Assistant"]]],
+  ["Administration", [["/settings", "Organisation settings"], ["/users", "Users & permissions", "admin"]]],
 ];
 
 function SignIn({ onSession }: { onSession: (s: Json) => void }) {
   const [register, setRegister] = useState(false);
   const { run, error, busy } = useAction();
   return (
-    <main className="mx-auto mt-16 max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
-      <h1 className="mb-1">ProcureVision AI</h1>
-      <p className="mb-4 text-slate-600">{register ? "Create your organisation workspace" : "Sign in to your workspace"}</p>
+    <main className="grid min-h-screen place-items-center p-4">
+      <div className="w-full max-w-sm rounded-xl border border-neutral-200 bg-white p-6 md:p-8">
+      <h1 className="mb-2">ProcureVision AI</h1>
+      <p className="mb-1 text-neutral-600">Compare supplier quotations, check deliveries and match invoices</p>
+      <h2 className="mb-4 mt-6">{register ? "Create your organisation workspace" : "Sign in to your workspace"}</h2>
       <form
         className="flex flex-col gap-3"
         onSubmit={(e) => {
@@ -52,15 +55,17 @@ function SignIn({ onSession }: { onSession: (s: Json) => void }) {
         <ErrorText>{error}</ErrorText>
         <Button kind="primary" type="submit" disabled={busy}>{register ? "Create workspace" : "Sign in"}</Button>
       </form>
-      <button type="button" className="mt-4 text-indigo-700 underline" onClick={() => setRegister(!register)}>
+      <button type="button" className="link mt-4" onClick={() => setRegister(!register)}>
         {register ? "I already have an account" : "Set up a new organisation"}
       </button>
+      </div>
     </main>
   );
 }
 
 export function App() {
   const [session, setSession] = useState<Json>(undefined);
+  const [menu, setMenu] = useState(false);
   const refresh = () => api.get("/auth/me").then(setSession);
   useEffect(() => {
     if (!token.get()) setSession(null);
@@ -71,27 +76,41 @@ export function App() {
   return (
     <Session.Provider value={{ ...session, refresh }}>
       <div className="min-h-screen md:flex">
-        <nav aria-label="Main" className="bg-slate-900 p-3 text-slate-200 md:w-56 md:shrink-0">
-          <div className="px-2 pb-3 font-semibold text-white">ProcureVision AI</div>
-          <ul className="flex flex-wrap gap-1 md:flex-col">
-            {NAV.filter(([, , need]) => !need || session.permissions.includes(need)).map(([to, label]) => (
-              <li key={to}>
-                <NavLink to={to} end={to === "/"} className={({ isActive }) =>
-                  `block rounded-md px-2 py-1.5 ${isActive ? "bg-indigo-600 text-white" : "hover:bg-slate-800"}`}>
-                  {label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-4 border-t border-slate-700 px-2 pt-3 text-xs">
-            <div>{session.organisation.name}</div>
-            <div className="text-slate-400">{session.user.name} · {session.user.role}</div>
-            <button type="button" className="mt-2 underline" onClick={() => { token.clear(); setSession(null); }}>
-              Sign out
-            </button>
+        <header className="border-b border-neutral-200 bg-white md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:overflow-y-auto md:border-r md:border-b-0">
+          <div className="flex items-center justify-between px-4 py-3">
+            <span className="text-base font-semibold">ProcureVision AI</span>
+            <Button className="md:hidden" aria-expanded={menu} aria-controls="main-nav" onClick={() => setMenu(!menu)}>
+              {menu ? "Close" : "Menu"}
+            </Button>
           </div>
-        </nav>
-        <main className="min-w-0 flex-1 p-4 md:p-6">
+          <div id="main-nav" className={`${menu ? "flex" : "hidden"} flex-1 flex-col px-2 pb-3 md:flex`}>
+            <nav aria-label="Main">
+              {NAV.map(([group, links]) => (
+                <div key={group} className="mb-4">
+                  {group && <div className="px-2 pb-1 text-xs text-neutral-500">{group}</div>}
+                  <ul>
+                    {links.filter(([, , need]) => !need || session.permissions.includes(need)).map(([to, text]) => (
+                      <li key={to}>
+                        <NavLink to={to} end={to === "/"} onClick={() => setMenu(false)} className={({ isActive }) =>
+                          `block rounded-lg px-2 py-1.5 max-md:py-2.5 ${isActive ? "bg-accent-50 font-medium text-accent-800" : "text-neutral-700 hover:bg-neutral-100"}`}>
+                          {text}
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+            <div className="mt-auto border-t border-neutral-200 px-2 pt-3 text-xs">
+              <div className="font-medium">{session.organisation.name}</div>
+              <div className="text-neutral-500">{session.user.name} · {session.user.role}</div>
+              <button type="button" className="link mt-2 py-1" onClick={() => { token.clear(); setSession(null); }}>
+                Sign out
+              </button>
+            </div>
+          </div>
+        </header>
+        <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 p-4 md:p-8">
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/requests" element={<Requests />} />

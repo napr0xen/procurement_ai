@@ -8,3 +8,5 @@
   for approval and order creation; spreadsheet size limit.
 - Security review fixes: reprocessing permissions, login limits, parser pattern and text limits.
 - Parsing and page rendering moved to a separate process with time and memory limits.
+- Interface pass: grouped navigation with a mobile menu, dashboard work queue, one accent on neutral
+  surfaces, readable field labels, right-aligned figures, recommended quotation highlighted, mobile source viewer.

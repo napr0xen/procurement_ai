@@ -4,6 +4,14 @@ import { money, type Json } from "./api";
 /** One small chart per product, so different price levels never share an axis. */
 export default function PriceChart({ points }: { points: Json[] }) {
   const products = [...new Set(points.map((p) => p.product))] as string[];
+  const single = products.every((p) => points.filter((x) => x.product === p).length < 2);
+  if (single)
+    return (
+      <table>
+        <thead><tr><th>Product</th><th>Quoted on</th><th className="num">Unit price</th></tr></thead>
+        <tbody>{points.map((p) => <tr key={p.product}><td>{p.product}</td><td>{p.date}</td><td className="num">{money(p.price)}</td></tr>)}</tbody>
+      </table>
+    );
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       {products.map((product) => {
@@ -17,7 +25,7 @@ export default function PriceChart({ points }: { points: Json[] }) {
                 <XAxis dataKey="date" />
                 <YAxis domain={["auto", "auto"]} />
                 <Tooltip formatter={(v) => money(v)} />
-                <Line dataKey="price" name="Unit price" stroke="#4338ca" strokeWidth={2} />
+                <Line dataKey="price" name="Unit price" stroke="var(--color-accent-700)" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </figure>
