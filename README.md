@@ -8,6 +8,8 @@ See [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) for w
 
 ## Demo
 
+**[▶ Try the demo](https://napr0xen.github.io/procurement_ai/)** — a read-only static copy of the interface with synthetic data. Uploads, matching and approvals need the app running locally.
+
 ![Tour of ProcureVision: dashboard, document centre, a procurement request and its quotation comparison](docs/demo/tour.gif)
 
 Captured locally with synthetic data from `scripts.seed_demo`. Full-size screenshots: [dashboard](docs/demo/dashboard.png) · [document centre](docs/demo/documents.png) · [request](docs/demo/comparison.png) · [quotation ranking](docs/demo/ranking.png)
