@@ -1,0 +1,49 @@
+[project]
+name = "procurevision"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "pydantic[email]",
+  "pydantic-settings",
+  "sqlalchemy",
+  "alembic",
+  "psycopg[binary]",
+  "argon2-cffi",
+  "pyjwt",
+  "python-multipart",
+  "pdfplumber",
+  "pypdfium2",
+  "pillow",
+  "opencv-python-headless",
+  "rapidocr",
+  "onnxruntime",
+  "openpyxl",
+  "xlrd",
+  "rapidfuzz",
+  "reportlab",
+  "scikit-learn",
+  "numpy",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "httpx",
+    "ruff",
+    "xlwt",
+    "python-dotenv>=1.2.4",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "E731"]  # FastAPI dependencies are declared as argument defaults
+per-file-ignores = { "migrations/*" = ["E402", "E501"] }

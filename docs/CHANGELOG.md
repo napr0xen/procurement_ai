@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.1.0 — 2026-12-23 (not released)
+- Initial MVP.
+- Fixed after review: upload permission per record type; 0-day delivery scoring; one order line per request
+  item; approved discount and delivery fee carried to the order; stale-match invoice clearing; value checks on
+  extracted data; unknown currencies no longer assumed to be the base currency; row locks and unique indexes
+  for approval and order creation; spreadsheet size limit.

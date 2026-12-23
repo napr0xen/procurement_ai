@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: pv
+      POSTGRES_DB: pv
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pv"]
+      interval: 5s
+      retries: 10
+  api:
+    build: ./backend
+    environment:
+      PV_DATABASE_URL: postgresql+psycopg://pv:${POSTGRES_PASSWORD}@db:5432/pv
+      PV_SECRET_KEY: ${PV_SECRET_KEY:?set PV_SECRET_KEY in .env}
+    volumes: [documents:/data]
+    depends_on:
+      db: { condition: service_healthy }
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [api]
+volumes:
+  db:
+  documents:

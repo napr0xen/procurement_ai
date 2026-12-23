@@ -1,0 +1,35 @@
+# Security
+
+## In place
+| Control | How |
+|---|---|
+| Passwords | Argon2; constant-time path for unknown accounts |
+| Sessions | signed JWT, 8 h; user, role and active flag re-read on every request |
+| Authorisation | permission checked on the server; uploading a document that creates a record needs that record's permission |
+| Tenant isolation | every query scoped by organisation; composite foreign keys; other organisations' ids give 404 |
+| Segregation of duties | no approval of one's own request; justification needed for a non-top or blocked offer |
+| Uploads | content sniffing, 15 MB, page, pixel, row and cell limits; files served back with nosniff |
+| Untrusted content | document text is parsed by rules and never executed or sent to a model |
+| Rate limiting | login and registration, per address and key, in process |
+| Secrets | environment only; the API will not start with a short key |
+| Errors and logs | generic 500; no request bodies logged |
+| Audit | changes, approvals and corrections recorded |
+
+## Known gaps — fix before real data
+- Registration is open to anyone who can reach the server.
+- No password reset, multi-factor authentication or token revocation (deactivating a user does block them).
+- Token kept in `sessionStorage`, readable by script if an XSS flaw existed; the Docker web server sends a CSP.
+- No TLS: terminate it in front of the containers.
+- Files are not virus-scanned and not encrypted at rest by the application.
+- No retention or deletion controls (UAE record retention is typically years; confirm with an adviser).
+- Audit rows are ordinary database rows, not tamper-evident.
+- Rate limiter does not survive restarts or span processes.
+- Any signed-in user with read access can trigger a risk scan.
+- No penetration test. Dependencies are locked but not audited for known vulnerabilities.
+
+## Review
+An independent code review found nine defects (permissions on upload, scoring, order totals, stale
+reconciliation, value checks, unknown currency, concurrency, spreadsheet size). All were fixed;
+seven have regression tests in `tests/test_review_findings.py`. The duplicate-order-line and concurrency
+fixes: the former is covered by the order-total test, the **row locks have no concurrency test**.
+No cross-tenant path was reported.

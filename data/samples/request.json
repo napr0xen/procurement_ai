@@ -1,0 +1,15 @@
+{
+  "title": "50 business laptops with docks",
+  "items": [
+    {
+      "description": "Dell Latitude 5450 laptop, 16GB RAM, 512GB SSD, Windows 11 Pro",
+      "quantity": 50
+    },
+    {
+      "description": "Dell WD19S USB-C docking station 130W",
+      "quantity": 50
+    }
+  ],
+  "min_warranty_months": 36,
+  "max_delivery_days": 30
+}
