@@ -388,6 +388,11 @@ def reprocess(
     needed = {RECORD_PERMISSION.get(doc_type or d.doc_type)} - {None}
     if db.scalar(select(M.Quotation.id).where(M.Quotation.document_id == d.id)):
         needed.add("procure")
+    if any(
+        db.scalar(select(model.id).where(model.document_id == d.id))
+        for model in (M.PurchaseOrder, M.GoodsReceipt, M.Invoice)
+    ):
+        needed.add("finance")
     if missing := needed - p.permissions:
         raise HTTPException(403, f"Reprocessing this document needs the '{min(missing)}' permission")
     if supplier_id is not None:

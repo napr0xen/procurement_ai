@@ -39,3 +39,6 @@ No cross-tenant path was reported.
 
 A later automated security review of the first commit flagged five issues. Four are fixed with code (upload
 reprocessing permission, audit attribution, slow text patterns, login limits); PDF memory exhaustion is open.
+
+A second pass flagged three more. Retyping a document with linked finance records now needs finance, and a
+cubic lead-time pattern (87 s on a crafted file) is bounded. The account lockout tradeoff above is kept.

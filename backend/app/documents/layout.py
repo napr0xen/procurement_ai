@@ -20,6 +20,7 @@ from ..config import settings
 Image.MAX_IMAGE_PIXELS = 40_000_000
 MAX_SHEET_ROWS = 2000
 MAX_SHEET_CELLS = 30_000  # per document
+MAX_CELL_CHARS = 500  # bounds backtracking in the field patterns
 MAX_TEXT_CHARS = 300_000  # per document; bounds the work the parser can be made to do
 RENDER_DPI = 200
 MIN_TEXT_CHARS = 40  # fewer extractable characters than this means the page is a scan
@@ -218,6 +219,9 @@ def read(data: bytes, mime: str) -> tuple[list[Row], int, str]:
         rows, pages, engine = _read(data, mime)
         if sum(len(r.text) for r in rows) > MAX_TEXT_CHARS:
             raise DocumentError("The document has too much text to process")
+        for row in rows:
+            for cell in row.cells:
+                cell.text = cell.text[:MAX_CELL_CHARS]
         return rows, pages, engine
     except DocumentError:
         raise

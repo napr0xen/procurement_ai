@@ -125,7 +125,11 @@ def parse_duration_days(text: str) -> int | None:
     t = normalise(text).lower()
     if re.search(r"ex[- ]?stock|immediate", t):
         return 1
-    m = re.search(r"(\d+)\s*(?:-|to)?\s*(\d+)?\s*(?:working\s+|business\s+|calendar\s+)?(day|week|month)", t)
+    # Bounded digits: unbounded adjacent groups take cubic time on a long run of numbers.
+    m = re.search(
+        r"(?<!\d)(\d{1,4})\s*(?:-|to)?\s*(\d{1,4})?\s*(?:working\s+|business\s+|calendar\s+)?(day|week|month)",
+        t,
+    )
     if not m:
         return None
     n = int(m.group(2) or m.group(1))  # quoted range: plan on the slower end
@@ -137,7 +141,7 @@ def parse_months(text: str) -> int | None:
     words = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5"}
     for w, d in words.items():
         t = re.sub(rf"\b{w}\b", d, t)
-    m = re.search(r"(\d+)\s*\)?[- ]*(year|yr|month)", t)
+    m = re.search(r"(?<!\d)(\d{1,3})\s*\)?[- ]*(year|yr|month)", t)
     if not m:
         return None
     return int(m.group(1)) * (1 if m.group(2) == "month" else 12)

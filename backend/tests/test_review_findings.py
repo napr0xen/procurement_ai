@@ -1,5 +1,7 @@
 """Regressions for the independent review."""
 
+import time
+
 from app.security import login_limit
 from ml import synth
 
@@ -164,6 +166,25 @@ def test_one_address_cannot_spray_many_accounts(client):
     ]
     login_limit.hits.clear()
     assert codes[0] == 401 and codes[-1] == 429
+
+
+def test_retyping_a_document_with_finance_records_needs_finance(new_org):
+    admin = new_org()
+    csv = (
+        b"Alnoor\nPURCHASE ORDER\nPO Number: PO-X3\nSupplier: Dune Networks LLC\n"
+        b"Description,Qty,Unit Price\nSteel shelving,10,100\n"
+    )
+    doc = admin.upload("po.csv", csv)["id"]
+    officer = admin.add_user("Procurement officer")
+    officer.post(f"/documents/{doc}/reprocess?doc_type=quotation", expect=403)
+
+
+def test_long_digit_runs_do_not_stall_the_parser(new_org):
+    admin = new_org()
+    csv = b"QUOTATION\n" + (b"Delivery: " + b"1" * 1900 + b"\n") * 140
+    started = time.monotonic()
+    admin.upload("digits.csv", csv)
+    assert time.monotonic() - started < 20
 
 
 def test_document_with_too_much_text_is_rejected(new_org):

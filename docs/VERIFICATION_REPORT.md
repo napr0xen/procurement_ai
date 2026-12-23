@@ -8,7 +8,7 @@ web app, Docker packaging. Detail: [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_T
 ## Actual results (final code)
 | Check | Result |
 |---|---|
-| Backend tests | 40 passed |
+| Backend tests | 42 passed |
 | `ruff check` | clean |
 | `alembic check` (after initial migration) and upgrade to the second | passed |
 | Frontend type check and build | passed; bundle above 500 kB warning |
