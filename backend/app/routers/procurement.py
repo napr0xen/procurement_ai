@@ -17,7 +17,7 @@ from ..comparison import compare, weights_for
 from ..config import settings
 from ..db import get_db
 from ..documents import isolate, layout
-from ..ingest import RECORD_PERMISSION, discard_drafts, process, request_item_texts
+from ..ingest import RECORD_PERMISSION, discard_drafts, process_queued, request_item_texts
 from ..matching import best_matches, extract
 from ..report import comparison_pdf
 from ..scoring import DEFAULT_WEIGHTS
@@ -321,7 +321,7 @@ def upload(
     db.flush()
     audit(db, p.org_id, p.user.id, "document.uploaded", doc, filename=name)
     db.commit()
-    background.add_task(process, doc.id, p.user.id)
+    background.add_task(process_queued, doc.id, p.user.id)
     return as_dict(doc)
 
 
@@ -363,7 +363,11 @@ def page_image(doc_id: int, page: int, p: Principal = Depends(read), db: Session
         raise HTTPException(404, "This document has no page images")
     try:
         # shortcut: scans are re-read on each view; cache the rendered page if viewing gets slow.
-        png = isolate.run(isolate.page_png, storage.load(d.storage_key), d.mime, page)
+        data, mime = storage.load(d.storage_key), d.mime
+        db.close()  # free the connection while waiting for the parser
+        png = isolate.run(isolate.page_png, data, mime, page, interactive=True)
+    except isolate.ParserBusy as e:
+        raise HTTPException(503, str(e), headers={"Retry-After": "5"}) from None
     except layout.DocumentError as e:
         raise HTTPException(404, str(e)) from None
     return Response(png, media_type="image/png", headers={"Cache-Control": "private, max-age=300"})
@@ -401,7 +405,7 @@ def reprocess(
     d.status, d.error = "processing", None
     audit(db, p.org_id, p.user.id, "document.reprocessed", d)
     db.commit()
-    background.add_task(process, d.id, p.user.id)
+    background.add_task(process_queued, d.id, p.user.id)
     return as_dict(d)
 
 

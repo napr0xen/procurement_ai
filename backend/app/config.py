@@ -14,7 +14,8 @@ class Settings(BaseSettings):
     max_pages: int = 20
     parse_timeout_seconds: float = 180
     parse_memory_mb: int = 2500  # OCR of a 20-page scan peaks near 1,600 MB
-    parse_workers: int = 2  # documents parsed at once
+    parse_workers: int = 2  # uploads parsed at once; page views have one slot of their own
+    view_timeout_seconds: float = 60
     login_attempts_per_minute: int = 10
     cors_origins: str = "http://localhost:5173"
 

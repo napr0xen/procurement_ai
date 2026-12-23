@@ -21,7 +21,14 @@ _OUT_OF_MEMORY = 86  # child exit code
 # which has threads, is unsafe, and spawning a fresh interpreter costs half a second per document.
 _context = multiprocessing.get_context("forkserver")
 _context.set_forkserver_preload(["app.documents.isolate"])
-_slots = threading.BoundedSemaphore(settings.parse_workers)
+# Separate slots, so a queue of uploads never blocks someone looking at a page.
+_ingest_slots = threading.BoundedSemaphore(settings.parse_workers)
+_view_slot = threading.BoundedSemaphore(1)
+VIEW_WAIT_SECONDS = 10
+
+
+class ParserBusy(DocumentError):
+    pass
 
 
 def read_and_parse(data: bytes, mime: str):
@@ -35,9 +42,18 @@ def page_png(data: bytes, mime: str, page_no: int) -> bytes:
     return out.getvalue()
 
 
-def run(func, *args):
-    """func(*args) in a child process. Every failure surfaces as DocumentError."""
-    with _slots:
+def run(func, *args, interactive: bool = False):
+    """func(*args) in a child process. Every failure surfaces as DocumentError.
+
+    interactive: someone is waiting, so give up quickly instead of queueing."""
+    slots, wait, timeout = (
+        (_view_slot, VIEW_WAIT_SECONDS, settings.view_timeout_seconds)
+        if interactive
+        else (_ingest_slots, None, settings.parse_timeout_seconds)
+    )
+    if not slots.acquire(timeout=wait):
+        raise ParserBusy("The document viewer is busy. Try again in a moment.")
+    try:
         receiver, sender = _context.Pipe(duplex=False)
         child = _context.Process(
             target=_child, args=(sender, settings.parse_memory_mb, func, args), daemon=True
@@ -45,7 +61,7 @@ def run(func, *args):
         child.start()
         sender.close()  # so the pipe reports end-of-file if the child dies
         try:
-            if not receiver.poll(settings.parse_timeout_seconds):
+            if not receiver.poll(timeout):
                 raise DocumentError("The document took too long to process")
             try:
                 ok, value = receiver.recv()
@@ -57,6 +73,8 @@ def run(func, *args):
             child.kill()
             child.join()
             receiver.close()
+    finally:
+        slots.release()
     if not ok:
         raise DocumentError(value)
     return value

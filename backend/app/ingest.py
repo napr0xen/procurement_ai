@@ -5,12 +5,14 @@ import re
 from datetime import date
 from decimal import Decimal
 
+import anyio
 from rapidfuzz import fuzz, utils
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from . import models as M
 from .common import audit, scoped, storage
+from .config import settings
 from .costing import discount_factor
 from .db import SessionLocal
 from .documents import isolate, layout, parse
@@ -18,6 +20,7 @@ from .matching import best_matches
 from .security import permissions_of
 
 log = logging.getLogger("procurevision.ingest")
+_queue = anyio.CapacityLimiter(settings.parse_workers)
 
 
 class Incomplete(ValueError):
@@ -32,12 +35,18 @@ def V(found, default=None):
     return found.value if found else default
 
 
+async def process_queued(document_id: int, actor_id: int) -> None:
+    """Waits for its turn without occupying one of the threads that serve requests."""
+    await anyio.to_thread.run_sync(process, document_id, actor_id, limiter=_queue)
+
+
 def process(document_id: int, actor_id: int) -> None:
     with SessionLocal() as db:
         doc = db.get(M.Document, document_id)
         try:
-            data = storage.load(doc.storage_key)
-            rows, pages, engine, parsed = isolate.run(isolate.read_and_parse, data, doc.mime)
+            data, mime = storage.load(doc.storage_key), doc.mime
+            db.commit()  # parsing can take minutes: do not hold a database connection meanwhile
+            rows, pages, engine, parsed = isolate.run(isolate.read_and_parse, data, mime)
             if doc.doc_type == "unknown":
                 doc.doc_type = parsed.doc_type
             doc.page_count = pages

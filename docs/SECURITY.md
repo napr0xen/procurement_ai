@@ -9,7 +9,7 @@
 | Tenant isolation | every query scoped by organisation; composite foreign keys; other organisations' ids give 404 |
 | Segregation of duties | no approval of one's own request; justification needed for a non-top or blocked offer |
 | Uploads | content sniffing, 15 MB, page, pixel, row and cell limits; files served back with nosniff |
-| Parser isolation | time limit (180 s), memory limit (2.5 GB), two files at once; separate process |
+| Parser isolation | time limit (180 s), memory limit (2.5 GB), two uploads and one page view at once; waiting holds no database connection; a busy viewer returns 503; no per-organisation limit, so one tenant can fill the queue |
 | Untrusted content | document text is parsed by rules and never executed or sent to a model |
 | Rate limiting | login and registration: per address and account, per address, and per account for login; in process |
 | Secrets | environment only; the API will not start with a short key |

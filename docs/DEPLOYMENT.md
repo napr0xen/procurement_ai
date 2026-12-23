@@ -14,7 +14,8 @@ app on `127.0.0.1:8080`. OCR models are fetched at image build time.
 | `PV_TOKEN_MINUTES` | 480 | session length |
 | `PV_PARSE_TIMEOUT_SECONDS` | 180 | per document |
 | `PV_PARSE_MEMORY_MB` | 2500 | per parser; a 20-page scan peaks near 1,600 MB |
-| `PV_PARSE_WORKERS` | 2 | documents parsed at once; size the host for workers × memory |
+| `PV_PARSE_WORKERS` | 2 | uploads parsed at once; page views add one; size the host for (workers + 1) × memory |
+| `PV_VIEW_TIMEOUT_SECONDS` | 60 | rendering one page for the viewer |
 
 Health: `GET /api/health` (checks the database).
 

@@ -1,9 +1,11 @@
 import os
 import time
+from pathlib import Path
 
 import pytest
 
 from app.config import settings
+from app.db import engine
 from app.documents import isolate
 from app.documents.layout import DocumentError
 
@@ -51,3 +53,29 @@ def test_a_killed_parse_marks_the_document_failed(new_org, monkeypatch):
     admin = new_org()
     doc = admin.upload("a.csv", b"QUOTATION\nDescription,Qty\nx,1\n")["id"]
     assert "too long" in admin.get(f"/documents/{doc}")["error"]
+
+
+def test_a_page_view_gives_up_when_the_viewer_is_busy(new_org, monkeypatch):
+    admin = new_org()
+    pdf = (Path(__file__).parents[2] / "data/samples/quotation_gulf_tech.pdf").read_bytes()
+    doc = admin.upload("q.pdf", pdf)["id"]
+    monkeypatch.setattr(isolate, "VIEW_WAIT_SECONDS", 0.1)
+    assert isolate._view_slot.acquire(timeout=1)
+    try:
+        admin.get(f"/documents/{doc}/pages/1", expect=503)
+    finally:
+        isolate._view_slot.release()
+    admin.get(f"/documents/{doc}/pages/1")
+
+
+def test_no_database_connection_is_held_while_parsing(new_org, monkeypatch):
+    held, real = [], isolate.run
+
+    def spy(*args, **kwargs):
+        held.append(engine.pool.checkedout())
+        return real(*args, **kwargs)
+
+    admin = new_org()
+    monkeypatch.setattr(isolate, "run", spy)
+    doc = admin.upload("a.csv", b"QUOTATION\nDescription,Qty\nx,1\n")["id"]
+    assert held == [0] and admin.get(f"/documents/{doc}")["status"] == "processed"
