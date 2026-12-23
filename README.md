@@ -6,6 +6,14 @@ on a like-for-like basis, match purchase order / delivery / invoice, and flag ri
 **Status: MVP / capstone build. Not production-ready and not certified for UAE tax compliance.**
 See [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) for what is and is not done.
 
+## Demo
+
+![Tour of ProcureVision: dashboard, document centre, a procurement request and its quotation comparison](docs/demo/tour.gif)
+
+Captured locally with synthetic data from `scripts.seed_demo`. Full-size screenshots: [dashboard](docs/demo/dashboard.png) · [document centre](docs/demo/documents.png) · [request](docs/demo/comparison.png) · [quotation ranking](docs/demo/ranking.png)
+
+To run it, follow [Run with Docker](#run-with-docker) or [Run for development](#run-for-development), then [Demo scenario](#demo-scenario-synthetic-data).
+
 ## Run with Docker
 
 Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD` and `PV_SECRET_KEY` (`openssl rand -hex 32` each).
