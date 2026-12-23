@@ -10,7 +10,7 @@
 | Segregation of duties | no approval of one's own request; justification needed for a non-top or blocked offer |
 | Uploads | content sniffing, 15 MB, page, pixel, row and cell limits; files served back with nosniff |
 | Untrusted content | document text is parsed by rules and never executed or sent to a model |
-| Rate limiting | login and registration, per address and key, in process |
+| Rate limiting | login and registration: per address and account, per address, and per account for login; in process |
 | Secrets | environment only; the API will not start with a short key |
 | Errors and logs | generic 500; no request bodies logged |
 | Audit | changes, approvals and corrections recorded |
@@ -25,6 +25,9 @@
 - Audit rows are ordinary database rows, not tamper-evident.
 - Rate limiter does not survive restarts or span processes.
 - Any signed-in user with read access can trigger a risk scan.
+- A crafted PDF can exhaust memory while its compressed streams are expanded (page and upload limits do not
+  bound this). Parsing needs a separate process with memory and time limits.
+- The per-account login limit lets someone lock a known account out for a minute at a time.
 - No penetration test. Dependencies are locked but not audited for known vulnerabilities.
 
 ## Review
@@ -33,3 +36,6 @@ reconciliation, value checks, unknown currency, concurrency, spreadsheet size). 
 seven have regression tests in `tests/test_review_findings.py`. The duplicate-order-line and concurrency
 fixes: the former is covered by the order-total test, the **row locks have no concurrency test**.
 No cross-tenant path was reported.
+
+A later automated security review of the first commit flagged five issues. Four are fixed with code (upload
+reprocessing permission, audit attribution, slow text patterns, login limits); PDF memory exhaustion is open.

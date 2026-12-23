@@ -108,7 +108,7 @@ def register(body: Register, request: Request, db: Session = Depends(get_db)):
 @router.post("/auth/login")
 def login(body: Login, request: Request, db: Session = Depends(get_db)):
     email = body.email.lower()
-    login_limit.check(request, email)
+    login_limit.check(request, email, account=True)
     user = db.scalar(select(M.User).where(M.User.email == email))
     ok = verify_password(user.password_hash if user else DUMMY_HASH, body.password)
     if not user or not ok or not user.active:

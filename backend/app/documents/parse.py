@@ -409,11 +409,10 @@ def parse(rows: list[Row]) -> Parsed:
         if guess and rows:
             doc.fields["currency"] = Found(guess, guess, 0.8, rows[0].page, rows[0].cells[0])
 
-    if (
-        re.search(
-            r"(?i)\b(?:inclusive of|incl(?:\.|uding)?|includes)\s*(?:\d+%\s*)?vat\b(?![^\n]*total)", full
-        )
-        and "vat" not in doc.fields
+    # Checked line by line: a lookahead over the whole text is quadratic on long lines.
+    inclusive = re.compile(r"(?i)\b(?:inclusive of|incl(?:\.|uding)?|includes)\s*(?:\d+%\s*)?vat\b")
+    if "vat" not in doc.fields and any(
+        (m := inclusive.search(line)) and "total" not in line[m.end() :].lower() for line in full.split("\n")
     ):
         doc.fields["prices_include_vat"] = Found(
             "true", "inclusive of VAT", 0.8, rows[0].page, rows[0].cells[0]
@@ -433,7 +432,7 @@ def parse(rows: list[Row]) -> Parsed:
                 break
 
     for name, pattern in (
-        ("supplier_email", r"[\w.+-]+@[\w-]+\.[\w.-]+"),
+        ("supplier_email", r"[\w.+-]{1,64}@[\w-]{1,63}\.[\w.-]{1,190}"),
         ("supplier_phone", r"\+\d[\d ()-]{7,}\d"),
     ):
         for row in rows:

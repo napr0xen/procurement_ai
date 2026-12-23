@@ -1,5 +1,6 @@
 """Regressions for the independent review."""
 
+from app.security import login_limit
 from ml import synth
 
 from .test_api import REQUEST
@@ -130,3 +131,42 @@ def test_oversized_spreadsheet_is_rejected(new_org):
     admin = new_org()
     doc = admin.upload("big.csv", (b"a," * 100 + b"\n") * 400)
     assert "filled cells" in upload_status(admin, doc)["error"]
+
+
+def test_reprocessing_without_permission_changes_nothing(new_org):
+    admin = new_org()
+    rid = admin.post("/requests", json=REQUEST)["id"]
+    csv = b"Dune Networks LLC\nQUOTATION\nDescription,Qty,Unit Price\nDell Latitude 5450,50,100\n"
+    doc = admin.upload("q.csv", csv, request_id=rid)["id"]
+    admin.add_user("Finance").post(f"/documents/{doc}/reprocess", expect=403)
+    assert [q["document_id"] for q in admin.get("/quotations")] == [doc]
+
+
+def test_extracted_record_is_audited_to_whoever_reprocessed(new_org):
+    admin = new_org()
+    csv = (
+        b"Alnoor\nPURCHASE ORDER\nPO Number: PO-X2\nSupplier: Dune Networks LLC\n"
+        b"Description,Qty,Unit Price\nSteel shelving,10,100\n"
+    )
+    officer = admin.add_user("Procurement officer")
+    doc = officer.upload("po.csv", csv)["id"]
+    admin.add_user("Finance").post(f"/documents/{doc}/reprocess")
+    [event] = [e for e in admin.get("/audit") if e["action"] == "purchase_order.extracted"]
+    reprocessed = next(e for e in admin.get("/audit") if e["action"] == "document.reprocessed")
+    assert event["user_id"] == reprocessed["user_id"]
+
+
+def test_one_address_cannot_spray_many_accounts(client):
+    login_limit.hits.clear()
+    codes = [
+        client.post("/api/auth/login", json={"email": f"n{i}@example.com", "password": "x" * 10}).status_code
+        for i in range(52)
+    ]
+    login_limit.hits.clear()
+    assert codes[0] == 401 and codes[-1] == 429
+
+
+def test_document_with_too_much_text_is_rejected(new_org):
+    admin = new_org()
+    doc = admin.upload("big.csv", (("a" * 1900 + "\n") * 200).encode())["id"]
+    assert "too much text" in admin.get(f"/documents/{doc}")["error"]

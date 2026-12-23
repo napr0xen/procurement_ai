@@ -18,7 +18,7 @@ from ..comparison import compare, weights_for
 from ..config import settings
 from ..db import get_db
 from ..documents import layout
-from ..ingest import discard_drafts, process, request_item_texts
+from ..ingest import RECORD_PERMISSION, discard_drafts, process, request_item_texts
 from ..matching import best_matches, extract
 from ..report import comparison_pdf
 from ..scoring import DEFAULT_WEIGHTS
@@ -384,6 +384,12 @@ def reprocess(
     if not p.permissions & {"procure", "finance"}:
         raise HTTPException(403, "Your role cannot reprocess documents")
     d = get_or_404(db, M.Document, doc_id, p.org_id)
+    # Check before changing anything: reprocessing drops quotation drafts and creates records.
+    needed = {RECORD_PERMISSION.get(doc_type or d.doc_type)} - {None}
+    if db.scalar(select(M.Quotation.id).where(M.Quotation.document_id == d.id)):
+        needed.add("procure")
+    if missing := needed - p.permissions:
+        raise HTTPException(403, f"Reprocessing this document needs the '{min(missing)}' permission")
     if supplier_id is not None:
         get_or_404(db, M.Supplier, supplier_id, p.org_id)
         d.supplier_id = supplier_id

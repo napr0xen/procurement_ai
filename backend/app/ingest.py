@@ -146,7 +146,7 @@ def _materialise(db: Session, doc: M.Document, parsed: parse.Parsed, actor_id: i
     if not parsed.lines:
         raise Incomplete("No line items table was detected. Enter the lines manually or reprocess.")
     _check_ranges(parsed)
-    make(db, doc, parsed)
+    make(db, doc, parsed, actor_id)
 
 
 def _check_ranges(parsed: parse.Parsed) -> None:
@@ -178,7 +178,7 @@ def _desc(line: dict) -> str:
     return line["description"].value[:1000]
 
 
-def _quotation(db: Session, doc: M.Document, parsed: parse.Parsed) -> None:
+def _quotation(db: Session, doc: M.Document, parsed: parse.Parsed, actor_id: int) -> None:
     if not doc.request_id:
         raise Incomplete("Upload quotations from a procurement request so they can be compared.")
     if db.scalar(select(M.Quotation.id).where(M.Quotation.document_id == doc.id)):
@@ -234,7 +234,7 @@ def _quotation(db: Session, doc: M.Document, parsed: parse.Parsed) -> None:
                 match_status=status,
             )
         )
-    audit(db, doc.org_id, doc.uploaded_by, "quotation.extracted", q, document_id=doc.id)
+    audit(db, doc.org_id, actor_id, "quotation.extracted", q, document_id=doc.id)
 
 
 def match_po_lines(db: Session, org_id: int, po_id: int, descriptions: list[str]) -> list[int | None]:
@@ -264,7 +264,7 @@ def _require(parsed: parse.Parsed, *names: str) -> None:
             raise Incomplete(f"A line is missing {', '.join(missing)}. Enter the record manually.")
 
 
-def _purchase_order(db: Session, doc: M.Document, parsed: parse.Parsed) -> None:
+def _purchase_order(db: Session, doc: M.Document, parsed: parse.Parsed, actor_id: int) -> None:
     f = parsed.fields
     number = V(f.get("reference")) or V(f.get("po_reference"))
     if not number:
@@ -301,10 +301,10 @@ def _purchase_order(db: Session, doc: M.Document, parsed: parse.Parsed) -> None:
                 unit_price=(D(line["unit_price"]) * factor).quantize(Decimal("0.0001")),
             )
         )
-    audit(db, doc.org_id, doc.uploaded_by, "purchase_order.extracted", po, document_id=doc.id)
+    audit(db, doc.org_id, actor_id, "purchase_order.extracted", po, document_id=doc.id)
 
 
-def _goods_receipt(db: Session, doc: M.Document, parsed: parse.Parsed) -> None:
+def _goods_receipt(db: Session, doc: M.Document, parsed: parse.Parsed, actor_id: int) -> None:
     f = parsed.fields
     po = find_po(db, doc.org_id, V(f.get("po_reference")))
     if not po:
@@ -344,10 +344,10 @@ def _goods_receipt(db: Session, doc: M.Document, parsed: parse.Parsed) -> None:
                 rejected_quantity=D(line.get("rejected"), Decimal(0)),
             )
         )
-    audit(db, doc.org_id, doc.uploaded_by, "goods_receipt.extracted", grn, document_id=doc.id)
+    audit(db, doc.org_id, actor_id, "goods_receipt.extracted", grn, document_id=doc.id)
 
 
-def _invoice(db: Session, doc: M.Document, parsed: parse.Parsed) -> None:
+def _invoice(db: Session, doc: M.Document, parsed: parse.Parsed, actor_id: int) -> None:
     f = parsed.fields
     number = V(f.get("reference"))
     if not number:
@@ -386,7 +386,7 @@ def _invoice(db: Session, doc: M.Document, parsed: parse.Parsed) -> None:
                 unit_price=D(line["unit_price"]),
             )
         )
-    audit(db, doc.org_id, doc.uploaded_by, "invoice.extracted", inv, document_id=doc.id)
+    audit(db, doc.org_id, actor_id, "invoice.extracted", inv, document_id=doc.id)
 
 
 def discard_drafts(db: Session, doc: M.Document) -> None:

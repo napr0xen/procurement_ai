@@ -93,14 +93,25 @@ class RateLimit:
     def __init__(self):
         self.hits: dict[str, deque] = defaultdict(deque)
 
-    def check(self, request: Request, key: str) -> None:
-        bucket = self.hits[f"{request.client.host if request.client else '-'}:{key}"]
+    def check(self, request: Request, key: str, account: bool = False) -> None:
+        """Limits address+key, the address across keys, and optionally the key across addresses."""
+        ip = request.client.host if request.client else "-"
+        limit = settings.login_attempts_per_minute
+        limits = {f"{ip}|{key}": limit, f"{ip}|": limit * 5}
+        if account:
+            limits[f"|{key}"] = limit * 3
         now = time.monotonic()
-        while bucket and now - bucket[0] > 60:
-            bucket.popleft()
-        if len(bucket) >= settings.login_attempts_per_minute:
-            raise HTTPException(429, "Too many attempts. Wait a minute and try again.")
-        bucket.append(now)
+        if len(self.hits) > 10_000:  # forget idle entries so made-up names cannot grow memory
+            for name in [n for n, q in self.hits.items() if not q or now - q[-1] > 60]:
+                del self.hits[name]
+        for name, most in limits.items():
+            bucket = self.hits[name]
+            while bucket and now - bucket[0] > 60:
+                bucket.popleft()
+            if len(bucket) >= most:
+                raise HTTPException(429, "Too many attempts. Wait a minute and try again.")
+        for name in limits:
+            self.hits[name].append(now)
 
 
 login_limit = RateLimit()
