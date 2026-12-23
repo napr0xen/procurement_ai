@@ -6,3 +6,5 @@
   item; approved discount and delivery fee carried to the order; stale-match invoice clearing; value checks on
   extracted data; unknown currencies no longer assumed to be the base currency; row locks and unique indexes
   for approval and order creation; spreadsheet size limit.
+- Security review fixes: reprocessing permissions, login limits, parser pattern and text limits.
+- Parsing and page rendering moved to a separate process with time and memory limits.

@@ -1,7 +1,6 @@
 """Suppliers, requests, documents, quotations, comparison and approval."""
 
 import hashlib
-import io
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Literal
@@ -17,7 +16,7 @@ from ..common import as_dict, audit, get_or_404, scoped, storage
 from ..comparison import compare, weights_for
 from ..config import settings
 from ..db import get_db
-from ..documents import layout
+from ..documents import isolate, layout
 from ..ingest import RECORD_PERMISSION, discard_drafts, process, request_item_texts
 from ..matching import best_matches, extract
 from ..report import comparison_pdf
@@ -364,12 +363,10 @@ def page_image(doc_id: int, page: int, p: Principal = Depends(read), db: Session
         raise HTTPException(404, "This document has no page images")
     try:
         # shortcut: scans are re-read on each view; cache the rendered page if viewing gets slow.
-        img = layout.viewer_page(storage.load(d.storage_key), d.mime, page)
+        png = isolate.run(isolate.page_png, storage.load(d.storage_key), d.mime, page)
     except layout.DocumentError as e:
         raise HTTPException(404, str(e)) from None
-    out = io.BytesIO()
-    img.save(out, "PNG")
-    return Response(out.getvalue(), media_type="image/png", headers={"Cache-Control": "private, max-age=300"})
+    return Response(png, media_type="image/png", headers={"Cache-Control": "private, max-age=300"})
 
 
 @router.post("/documents/{doc_id}/reprocess")

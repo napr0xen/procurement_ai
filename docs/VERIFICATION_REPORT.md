@@ -8,7 +8,7 @@ web app, Docker packaging. Detail: [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_T
 ## Actual results (final code)
 | Check | Result |
 |---|---|
-| Backend tests | 44 passed |
+| Backend tests | 49 passed |
 | `ruff check` | clean |
 | `alembic check` (after initial migration) and upgrade to the second | passed |
 | Frontend type check and build | passed; bundle above 500 kB warning |
@@ -31,7 +31,7 @@ screens, supplier price chart, downloading the report from the reports page.
 ## Not done, limitations, debt
 See the traceability matrix, [SECURITY.md](SECURITY.md) and [MODEL_EVALUATION.md](MODEL_EVALUATION.md).
 In short: no embeddings or LLM, no real-document evaluation, no Arabic OCR, no per-line VAT or e-invoicing,
-no retention controls, no browser end-to-end tests, CI never run, local file storage, extraction and rate
+no retention controls, no browser end-to-end tests, local file storage, extraction queue and rate
 limiting inside the API process, row locks untested under concurrency.
 
 The requested specialist research and independent review were run as agents; the build was done by the

@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     storage_dir: Path = Path("storage")
     max_upload_mb: int = 15
     max_pages: int = 20
+    parse_timeout_seconds: float = 180
+    parse_memory_mb: int = 2500  # OCR of a 20-page scan peaks near 1,600 MB
+    parse_workers: int = 2  # documents parsed at once
     login_attempts_per_minute: int = 10
     cors_origins: str = "http://localhost:5173"
 

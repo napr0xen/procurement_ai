@@ -35,7 +35,7 @@ Status: Done = built and verified as stated; Partial; Not done.
 | UI-03 | Accessibility | Partial | UI | code | no audit |
 | DAT-01 | Schema with constraints and migrations | Done | DAT | alembic check, tests | No new upgrade operations |
 | OPS-01 | Docker compose, health checks, env config | Done | OPS | manual run | stack started; scanned quotation processed in container |
-| OPS-02 | CI | Partial | OPS | - | written, never run |
+| OPS-02 | CI | Done | OPS | GitHub Actions | passes on push |
 | QA-01 | Automated browser end-to-end tests | Not done | QA | - | manual only |
 | QA-02 | ML metrics for matching, ranking, reconciliation | Not done | QA | - | see MODEL_EVALUATION |
 | DOCS-01 | Required documents | Done | DOCS | file list | docs/ |

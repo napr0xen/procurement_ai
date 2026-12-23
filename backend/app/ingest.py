@@ -13,7 +13,7 @@ from . import models as M
 from .common import audit, scoped, storage
 from .costing import discount_factor
 from .db import SessionLocal
-from .documents import layout, parse
+from .documents import isolate, layout, parse
 from .matching import best_matches
 from .security import permissions_of
 
@@ -37,8 +37,7 @@ def process(document_id: int, actor_id: int) -> None:
         doc = db.get(M.Document, document_id)
         try:
             data = storage.load(doc.storage_key)
-            rows, pages, engine = layout.read(data, doc.mime)
-            parsed = parse.parse(rows)
+            rows, pages, engine, parsed = isolate.run(isolate.read_and_parse, data, doc.mime)
             if doc.doc_type == "unknown":
                 doc.doc_type = parsed.doc_type
             doc.page_count = pages

@@ -5,7 +5,7 @@ A modular monolith: one API, one database, one web app.
 ```
 Browser (React, TypeScript) --/api--> FastAPI --> PostgreSQL
                                         |-- file storage (local directory / volume)
-                                        |-- OCR (RapidOCR on ONNX Runtime, in process)
+                                        |-- parser process (PDF, spreadsheet, OCR), time and memory limited
 ```
 
 ## Backend modules (`backend/app`)
@@ -14,6 +14,7 @@ Browser (React, TypeScript) --/api--> FastAPI --> PostgreSQL
 | `routers/auth`, `routers/procurement`, `routers/operations` | HTTP, validation, permissions |
 | `documents/layout` | file type check, text with positions from PDF, image, spreadsheet, CSV |
 | `documents/parse` | rule-based classification, fields, line tables, provenance boxes |
+| `documents/isolate` | runs parsing and page rendering in a child process with limits |
 | `ingest` | turns a parsed document into records; checks permission and value ranges |
 | `matching` | attribute extraction and fuzzy matching of line descriptions |
 | `costing` | decimal cost calculation (VAT, discounts, delivery) |
@@ -32,6 +33,7 @@ Browser (React, TypeScript) --/api--> FastAPI --> PostgreSQL
 | Weighted sum, not a learned ranker | explainable; no labelled outcomes exist | weights are a judgement |
 | Robust z-score for price outliers | best on the synthetic test and exactly explainable | univariate only |
 | Question answering by intent | numbers come only from queries | answers a fixed set of question types |
+| Parsing in a child process (forkserver) | a hostile file cannot stall or exhaust the API | Unix only |
 | Background tasks in the API process | no queue to operate | a restart loses in-flight extraction; reprocess it |
 
 ## Request flow for a document

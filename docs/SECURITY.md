@@ -9,6 +9,7 @@
 | Tenant isolation | every query scoped by organisation; composite foreign keys; other organisations' ids give 404 |
 | Segregation of duties | no approval of one's own request; justification needed for a non-top or blocked offer |
 | Uploads | content sniffing, 15 MB, page, pixel, row and cell limits; files served back with nosniff |
+| Parser isolation | time limit (180 s), memory limit (2.5 GB), two files at once; separate process |
 | Untrusted content | document text is parsed by rules and never executed or sent to a model |
 | Rate limiting | login and registration: per address and account, per address, and per account for login; in process |
 | Secrets | environment only; the API will not start with a short key |
@@ -25,8 +26,8 @@
 - Audit rows are ordinary database rows, not tamper-evident.
 - Rate limiter does not survive restarts or span processes.
 - Any signed-in user with read access can trigger a risk scan.
-- A crafted PDF can exhaust memory while its compressed streams are expanded (page and upload limits do not
-  bound this). Parsing needs a separate process with memory and time limits.
+- The parser process limits time and memory but is **not a sandbox**: it runs as the same user with the same
+  files and environment. The memory check is polled, so a very fast allocation can overshoot.
 - The per-account login limit lets someone lock a known account out for a minute at a time.
 - No penetration test. Dependencies are locked but not audited for known vulnerabilities.
 
@@ -38,11 +39,11 @@ fixes: the former is covered by the order-total test, the **row locks have no co
 No cross-tenant path was reported.
 
 A later automated security review of the first commit flagged five issues. Four are fixed with code (upload
-reprocessing permission, audit attribution, slow text patterns, login limits); PDF memory exhaustion is open.
+reprocessing permission, audit attribution, slow text patterns, login limits); PDF memory exhaustion was closed later (below).
 
 A second pass flagged three more. Retyping a document with linked finance records now needs finance, and a
 cubic lead-time pattern (87 s on a crafted file) is bounded. The account lockout tradeoff above is kept.
 
 A third pass found that long space runs and very wide rows still stalled parsing; both are now bounded.
-Pattern limits are not a guarantee: the lasting fix is to parse in a separate process with a hard time and
-memory limit (also needed for the PDF gap above). Not yet built.
+Parsing and page rendering now also run in a separate process with a time and memory limit, so a file that
+slips past the pattern limits, or a PDF that expands without bound, is stopped.
