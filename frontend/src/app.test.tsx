@@ -41,3 +41,16 @@ describe("sign in", () => {
     expect(screen.queryByText("Users & permissions")).toBeNull();
   });
 });
+
+describe("recovery", () => {
+  it("offers to try again when a page fails to load", async () => {
+    sessionStorage.setItem("pv-token", "t");
+    let calls = 0;
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => url.endsWith("/auth/me")
+      ? reply({ user: { name: "Vee", role: "Viewer" }, organisation: { name: "Org" }, permissions: ["read"] })
+      : (calls++, reply({ detail: "Server is busy" }, 503))));
+    render(<MemoryRouter><App /></MemoryRouter>);
+    const before = await screen.findByRole("button", { name: "Try again" }).then((b) => (fireEvent.click(b), 1));
+    await waitFor(() => expect(calls).toBeGreaterThan(before));
+  });
+});

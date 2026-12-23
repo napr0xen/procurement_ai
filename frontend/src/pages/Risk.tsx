@@ -35,7 +35,7 @@ export default function Risk() {
                 {rows.map((a: Json) => (
                   <li key={a.id} className="flex flex-wrap items-start gap-2 py-2">
                     <Badge>{a.severity}</Badge>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 basis-64">
                       <p>{a.message}</p>
                       <p className="text-xs text-neutral-500">
                         {label(a.subject_type)} {a.subject_id} · {label(a.code)}

@@ -69,17 +69,17 @@ export default function Documents() {
       <ErrorText>{error}</ErrorText>
       <Load of={list}>{(data) => data.length === 0 ? <Empty>No documents yet.</Empty> : (
         <Card>
-          <table>
+          <table className="stack">
             <thead><tr><th>File</th><th>Type</th><th>Status</th><th>Note</th><th>Uploaded</th><th>Actions</th></tr></thead>
             <tbody>
               {data.map((d: Json) => (
                 <tr key={d.id}>
-                  <td className="break-all">{d.filename}</td>
-                  <td>{label(d.doc_type)}</td>
-                  <td><Badge>{d.status}</Badge></td>
+                  <td className="font-medium wrap-anywhere">{d.filename}</td>
+                  <td data-label="Type">{label(d.doc_type)}</td>
+                  <td data-label="Status"><Badge>{d.status}</Badge></td>
                   <td className="max-w-sm text-amber-800">{d.error}</td>
-                  <td className="whitespace-nowrap">{d.created_at.slice(0, 10)}</td>
-                  <td className="flex flex-wrap gap-2">
+                  <td data-label="Uploaded" className="whitespace-nowrap">{d.created_at.slice(0, 10)}</td>
+                  <td><div className="flex flex-wrap gap-2">
                     <Button onClick={() => setViewing(d.id)}>Review</Button>
                     {(can("procure") || can("finance")) && <Button onClick={() => void reprocess(d)}>Reprocess</Button>}
                     {can("procure") && d.error?.includes("supplier") && (
@@ -88,7 +88,7 @@ export default function Documents() {
                         {suppliers.data?.map((s: Json) => <option key={s.id} value={s.id}>{s.name}</option>)}
                       </select>
                     )}
-                  </td>
+                  </div></td>
                 </tr>
               ))}
             </tbody>

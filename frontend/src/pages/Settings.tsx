@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { api, type Json } from "../api";
-import { Badge, Button, Card, ErrorText, Field, formData, label, Load, Page, Session, useAction, useCan, useLoad } from "../ui";
+import { Badge, Button, Card, ErrorText, Field, formData, label, Load, Page, Saved, Session, useAction, useCan, useLoad } from "../ui";
 
 const ORG: [string, string, string][] = [
   ["name", "Organisation name", "text"], ["trn", "Tax registration number", "text"], ["base_currency", "Base currency", "text"],
@@ -21,11 +21,12 @@ export function Settings() {
   const weights = useLoad("/weights");
   const rates = useLoad("/exchange-rates");
   const audit = useLoad(can("admin") ? "/audit" : null);
-  const { run, error, busy } = useAction();
+  const { run, error, busy, saved } = useAction();
   const admin = can("admin");
   return (
     <Page title="Organisation settings">
       <ErrorText>{error}</ErrorText>
+      <Saved when={saved} />
       <Card title="Organisation and rules">
         <form className="grid gap-3 md:grid-cols-3" onSubmit={(e) => {
           const f = formData(e, null);
@@ -100,12 +101,13 @@ export function Users() {
   const can = useCan();
   const users = useLoad(can("admin") ? "/users" : null);
   const roles = useLoad(can("admin") ? "/roles" : null);
-  const { run, error, busy } = useAction();
+  const { run, error, busy, saved } = useAction();
   if (!can("admin")) return <ErrorText>Only administrators can manage users.</ErrorText>;
   const act = (fn: () => Promise<unknown>) => run(async () => { await fn(); await users.reload(); await roles.reload(); });
   return (
     <Page title="Users & permissions">
       <ErrorText>{error}</ErrorText>
+      <Saved when={saved} />
       <Load of={roles}>{(r) => (
         <>
           <Card title="Add a user">
@@ -123,23 +125,23 @@ export function Users() {
           </Card>
           <Card title="Users">
             <Load of={users}>{(data) => (
-              <table>
+              <table className="stack">
                 <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
                 <tbody>
                   {data.map((u: Json) => (
                     <tr key={u.id}>
-                      <td>{u.name}</td><td>{u.email}</td>
-                      <td>
+                      <td className="font-medium">{u.name}</td><td className="wrap-anywhere">{u.email}</td>
+                      <td data-label="Role">
                         <select aria-label={`Role for ${u.name}`} value={u.role_id} onChange={(e) => void act(() => api.patch(`/users/${u.id}`, { role_id: Number(e.target.value) }))}>
                           {r.map((x: Json) => <option key={x.id} value={x.id}>{x.name}</option>)}
                         </select>
                       </td>
-                      <td className="flex gap-2">
+                      <td><div className="flex items-center gap-2">
                         <Badge tone={u.active ? "green" : "grey"}>{u.active ? "active" : "disabled"}</Badge>
                         <Button onClick={() => { if (confirm(`${u.active ? "Disable" : "Enable"} ${u.name}?`)) void act(() => api.patch(`/users/${u.id}`, { active: !u.active })); }}>
                           {u.active ? "Disable" : "Enable"}
                         </Button>
-                      </td>
+                      </div></td>
                     </tr>
                   ))}
                 </tbody>

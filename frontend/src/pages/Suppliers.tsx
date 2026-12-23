@@ -1,7 +1,9 @@
+import { lazy, Suspense } from "react";
 import { Link, useParams } from "react-router";
 import { api, type Json } from "../api";
 import { Button, Card, Empty, ErrorText, Field, formData, label, Load, Page, useAction, useCan, useLoad } from "../ui";
-import PriceChart from "../PriceChart";
+
+const PriceChart = lazy(() => import("../PriceChart"));
 
 export function Suppliers() {
   const list = useLoad("/suppliers");
@@ -27,13 +29,13 @@ export function Suppliers() {
       )}
       <Load of={list}>{(data) => data.length === 0 ? <Empty>No suppliers yet.</Empty> : (
         <Card>
-          <table>
+          <table className="stack">
             <thead><tr><th>Name</th><th>TRN</th><th>Country</th><th>Currency</th></tr></thead>
             <tbody>
               {data.map((s: Json) => (
                 <tr key={s.id}>
                   <td><Link to={`/suppliers/${s.id}`} className="link font-medium">{s.name}</Link></td>
-                  <td>{s.trn ?? "—"}</td><td>{s.country ?? "—"}</td><td>{s.currency ?? "—"}</td>
+                  <td data-label="TRN">{s.trn ?? "—"}</td><td data-label="Country">{s.country ?? "—"}</td><td data-label="Currency">{s.currency ?? "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -64,7 +66,7 @@ export function SupplierProfile() {
           <p className="mt-3 text-xs text-neutral-500">Predictions: {p.predictions}</p>
         </Card>
         <Card title="Quoted price history">
-          {p.price_history.length === 0 ? <Empty>No confirmed quoted prices.</Empty> : <PriceChart points={p.price_history} />}
+          {p.price_history.length === 0 ? <Empty>No confirmed quoted prices.</Empty> : <Suspense fallback={<p role="status">Loading…</p>}><PriceChart points={p.price_history} /></Suspense>}
         </Card>
         <Card title="Contacts">
           {p.contacts.map((c: Json) => <p key={c.id}>{c.name} · {c.email ?? "—"} · {c.phone ?? "—"}</p>)}

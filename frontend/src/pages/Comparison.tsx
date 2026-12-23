@@ -97,7 +97,7 @@ export default function Comparison({ data, request, reload, view }:
               }}</Row>
             ))}
             <Row label="Issues" suppliers={suppliers}>{(s) => (
-              <ul className="list-inside list-disc text-xs">
+              <ul className="list-inside list-disc text-xs [&_li]:first-letter:uppercase">
                 {s.blockers.map((x: string) => <li key={x} className="text-red-700">{x}</li>)}
                 {s.risks.map((x: string) => <li key={x} className="text-amber-800">{x}</li>)}
                 {s.missing.map((x: string) => <li key={x}>{x}</li>)}

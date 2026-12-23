@@ -30,11 +30,13 @@ export const label = (s: string) =>
 export function useAction() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(0); // counts successes, so each one is announced
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
     setError("");
     try {
       await fn();
+      setSaved((n) => n + 1);
       return true;
     } catch (e) {
       setError((e as Error).message);
@@ -43,13 +45,34 @@ export function useAction() {
       setBusy(false);
     }
   };
-  return { run, error, busy };
+  return { run, error, busy, saved };
 }
 
 export function Load({ of, children }: { of: ReturnType<typeof useLoad>; children: (d: Json) => ReactNode }) {
-  if (of.error) return <ErrorText>{of.error}</ErrorText>;
+  if (of.error)
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <ErrorText>{of.error}</ErrorText>
+        <Button onClick={() => void of.reload()}>Try again</Button>
+      </div>
+    );
   if (of.data === undefined) return <p className="p-4 text-neutral-500" role="status">Loading…</p>;
   return <>{children(of.data)}</>;
+}
+
+export function Saved({ when }: { when: number }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!when) return;
+    setShown(true);
+    const t = setTimeout(() => setShown(false), 3000);
+    return () => clearTimeout(t);
+  }, [when]);
+  return (
+    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center">
+      {shown && <span className="rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white">Saved</span>}
+    </div>
+  );
 }
 
 export const ErrorText = ({ children }: { children: ReactNode }) =>
@@ -70,7 +93,9 @@ export const Card = ({ title, actions, children }: { title?: ReactNode; actions?
   </section>
 );
 
-export const Page = ({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) => (
+export function Page({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
+  useEffect(() => { document.title = `${title} · ProcureVision AI`; }, [title]);
+  return (
   <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h1>{title}</h1>
@@ -78,7 +103,8 @@ export const Page = ({ title, actions, children }: { title: string; actions?: Re
     </div>
     {children}
   </div>
-);
+  );
+}
 
 export function Button({ kind = "plain", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: "plain" | "primary" | "danger" }) {
   const styles = {

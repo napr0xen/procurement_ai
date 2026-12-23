@@ -33,3 +33,13 @@
   .num { @apply text-right whitespace-nowrap; }
   .link { @apply text-accent-700 underline decoration-accent-200 hover:decoration-accent-700; }
 }
+
+/* List tables become one labelled block per row on phones, so no action is off screen. */
+@media (width < 48rem) {
+  table.stack, .stack tbody, .stack tr, .stack td { display: block; }
+  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stack tr { @apply border-b border-neutral-200 py-3 first:pt-0 last:border-0 last:pb-0; }
+  .stack td { @apply border-0 px-0 py-1 text-left whitespace-normal; }
+  .stack td:empty { display: none; }
+  .stack td[data-label]::before { content: attr(data-label); @apply block text-xs text-neutral-500; }
+}

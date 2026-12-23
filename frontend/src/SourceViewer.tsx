@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, download, type Json } from "./api";
 import { Badge, Button, ErrorText, label, Load, useAction, useLoad } from "./ui";
 
@@ -20,15 +20,13 @@ export default function SourceViewer({ documentId, onClose }: { documentId: numb
     });
     return () => { if (url) URL.revokeObjectURL(url); };
   }, [documentId, page, paged]);
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    addEventListener("keydown", esc);
-    return () => removeEventListener("keydown", esc);
-  }, [onClose]);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { dialog.current?.showModal(); }, []);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Source document" className="fixed inset-0 z-20 flex bg-neutral-900/60 p-2 md:p-6">
-      <div className="flex min-h-0 w-full flex-col rounded-2xl bg-white">
+    <dialog ref={dialog} aria-label="Source document" onCancel={(e) => { e.preventDefault(); onClose(); }}
+      className="m-auto h-[calc(100dvh-1rem)] max-h-none w-[calc(100vw-1rem)] max-w-none rounded-2xl bg-white p-0 text-neutral-900 backdrop:bg-neutral-900/60 md:h-[calc(100dvh-3rem)] md:w-[calc(100vw-3rem)]">
+      <div className="flex h-full min-h-0 flex-col">
         <Load of={doc}>{(d) => (
           <>
             <header className="flex flex-wrap items-center gap-2 border-b border-neutral-200 p-3">
@@ -103,6 +101,6 @@ export default function SourceViewer({ documentId, onClose }: { documentId: numb
           </>
         )}</Load>
       </div>
-    </div>
+    </dialog>
   );
 }

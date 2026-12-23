@@ -58,16 +58,16 @@ export function Requests() {
       )}
       <Load of={list}>{(data) => data.length === 0 ? <Empty>No procurement requests yet.</Empty> : (
         <Card>
-          <table>
+          <table className="stack">
             <thead><tr><th>Request</th><th>Status</th><th className="num">Quotations</th><th>Needed by</th><th>Created</th></tr></thead>
             <tbody>
               {data.map((r: Json) => (
                 <tr key={r.id}>
                   <td><Link className="link font-medium" to={`/requests/${r.id}`}>{r.title}</Link></td>
-                  <td><Badge>{r.status}</Badge></td>
-                  <td className="num">{r.quotations}</td>
-                  <td>{r.needed_by ?? "—"}</td>
-                  <td>{r.created_at.slice(0, 10)}</td>
+                  <td data-label="Status"><Badge>{r.status}</Badge></td>
+                  <td data-label="Quotations" className="num">{r.quotations}</td>
+                  <td data-label="Needed by">{r.needed_by ?? "—"}</td>
+                  <td data-label="Created">{r.created_at.slice(0, 10)}</td>
                 </tr>
               ))}
             </tbody>
@@ -138,17 +138,17 @@ export function Quotations() {
     <Page title="Supplier quotations">
       <Load of={list}>{(data) => data.length === 0 ? <Empty>Quotations appear here after you upload them to a request.</Empty> : (
         <Card>
-          <table>
+          <table className="stack">
             <thead><tr><th>Supplier</th><th>Reference</th><th>Request</th><th className="num">Total stated</th><th>Valid until</th><th>Reviewed</th><th>Source</th></tr></thead>
             <tbody>
               {data.map((q: Json) => (
                 <tr key={q.id}>
-                  <td>{q.supplier}</td>
-                  <td>{q.reference ?? "—"}</td>
-                  <td><Link className="link" to={`/requests/${q.request_id}`}>{q.request}</Link></td>
-                  <td className="num">{money(q.stated_total, q.currency ?? "")}</td>
-                  <td>{q.valid_until ?? "—"}</td>
-                  <td>{q.reviewed ? "Corrected" : "As extracted"}</td>
+                  <td className="font-medium">{q.supplier}</td>
+                  <td data-label="Reference">{q.reference ?? "—"}</td>
+                  <td data-label="Request"><Link className="link" to={`/requests/${q.request_id}`}>{q.request}</Link></td>
+                  <td data-label="Total stated" className="num">{money(q.stated_total, q.currency ?? "")}</td>
+                  <td data-label="Valid until">{q.valid_until ?? "—"}</td>
+                  <td data-label="Reviewed">{q.reviewed ? "Corrected" : "As extracted"}</td>
                   <td>{q.document_id && <Button onClick={() => setViewing(q.document_id)}>View</Button>}</td>
                 </tr>
               ))}
